@@ -20,6 +20,7 @@ import AdminDashboard from "./pages/Admin/Dashboard";
 import AdminProducts from "./pages/Admin/Products";
 import AdminOrders from "./pages/Admin/Orders";
 import AddProduct from "./pages/Admin/AddProduct";
+import AdminVariants from "./pages/Admin/Variants";
 
 function AdminUsersPlaceholder() {
   return (
@@ -72,6 +73,7 @@ function App() {
             <Route path="categories/new" element={<AddCategory />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="product/add" element={<AddProduct />} />
+            <Route path="product/:productId/variants" element={<AdminVariants />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="users" element={<AdminUsersPlaceholder />} />
           </Route>
