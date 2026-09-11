@@ -21,6 +21,9 @@ import AdminProducts from "./pages/Admin/Products";
 import AdminOrders from "./pages/Admin/Orders";
 import AddProduct from "./pages/Admin/AddProduct";
 import AdminVariants from "./pages/Admin/Variants";
+import AdminCategories from "./pages/Admin/Categories";
+import AddBanner from "./pages/Admin/AddBanner";
+import AdminBanners from "./pages/Admin/Banners";
 
 function AdminUsersPlaceholder() {
   return (
@@ -59,6 +62,7 @@ function App() {
         <Route element={<Nav />}>
           <Route path="/" element={<Home />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/category/:slug" element={<Categories />} />
           <Route path="/product/:productID" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/orders" element={<OrderDetailes />} />
@@ -71,10 +75,13 @@ function App() {
             <Route path="dashboard" element={<AdminDashboard />} />
 
             <Route path="categories/new" element={<AddCategory />} />
+            <Route path="categories" element={<AdminCategories />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="product/add" element={<AddProduct />} />
             <Route path="product/:productId/variants" element={<AdminVariants />} />
             <Route path="orders" element={<AdminOrders />} />
+            <Route path="banners" element={<AdminBanners />} />
+            <Route path="banners/add" element={<AddBanner />} />
             <Route path="users" element={<AdminUsersPlaceholder />} />
           </Route>
         </Route>

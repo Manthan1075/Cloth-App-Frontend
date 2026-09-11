@@ -148,7 +148,7 @@ function Footer() {
                             </a>
                             <div className="flex items-start gap-3 text-sm text-neutral-400">
                                 <MapPin className="w-4 h-4 text-amber-500/70 shrink-0 mt-0.5" />
-                                <span>Fashion Street, Surat,<br />Gujarat, India — 395001</span>
+                                <span>Kadi<br />Gujarat, India</span>
                             </div>
                         </div>
 

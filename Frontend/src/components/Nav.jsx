@@ -9,7 +9,8 @@ import {
   Layers,
   TrendingUp,
   ArrowRight,
-  Sparkles
+  Sparkles,
+  LayoutDashboard
 } from "lucide-react";
 import Logo from "./Logo";
 import Footer from "./Footer";
@@ -34,7 +35,6 @@ function Nav() {
   const cartTotal = useSelector((state) => state.cart?.totalQuantity || 0);
   const navigate = useNavigate();
 
-  // Close search overlay on ESC key press
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && showSearch) {
@@ -113,6 +113,8 @@ function Nav() {
               <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
               <span>New Arrivals</span>
             </NavLink>
+
+
           </nav>
 
           {/* Right: Actions (Search, Cart, User Profile) */}
@@ -145,6 +147,7 @@ function Nav() {
                 `relative p-2.5 rounded-full transition-colors ${isActive ? "bg-neutral-100 text-neutral-950" : "text-neutral-700 hover:bg-neutral-100"
                 }`
               }
+              hidden={user?.role === "admin"}
               aria-label="Shopping Cart"
             >
               <ShoppingCart className="w-5 h-5" />
@@ -155,6 +158,8 @@ function Nav() {
                 </span>
               )}
             </NavLink>
+
+
 
             {/* User Profile / Login Avatar */}
             {user ? (
@@ -185,6 +190,26 @@ function Nav() {
               </Link>
             )}
 
+            {
+              user?.role === "admin" &&
+              <NavLink
+                to="/admin"
+                className={({ isActive }) =>
+                  `group flex items-center gap-2 px-4 py-2 rounded-lg
+    text-sm font-semibold transition-all duration-200
+    ${isActive
+                    ? "bg-orange-600 text-white shadow-md shadow-orange-600/30"
+                    : "bg-orange-500 text-white hover:bg-orange-600 hover:shadow-md hover:shadow-orange-600/25"
+                  }`
+                }
+              >
+                <LayoutDashboard
+                  className="w-4 h-4 transition-transform duration-200 group-hover:scale-110"
+                />
+
+                <span>Dashboard</span>
+              </NavLink>
+            }
           </div>
 
         </div>
@@ -327,6 +352,19 @@ function Nav() {
           <span>Cart</span>
         </NavLink>
 
+        {user?.role === "admin" && (
+          <NavLink
+            to="/admin"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+              }`
+            }
+          >
+            <LayoutDashboard className="w-5 h-5" />
+            <span>Dashboard</span>
+          </NavLink>
+        )}
+
         <NavLink
           to={user ? "/profile" : "/login"}
           className={({ isActive }) =>
@@ -337,6 +375,9 @@ function Nav() {
           <User className="w-5 h-5" />
           <span>{user ? "Account" : "Login"}</span>
         </NavLink>
+
+
+
 
       </div>
     </>

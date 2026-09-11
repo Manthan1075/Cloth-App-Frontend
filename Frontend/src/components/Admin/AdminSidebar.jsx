@@ -13,7 +13,9 @@ import {
     LogOut,
     ShieldCheck,
     Sparkles,
-    Store
+    Store,
+    ImagePlus,
+    ImageIcon
 } from "lucide-react";
 import { clearUser } from "../../feature/userSlice";
 import Logo from "../Logo";
@@ -52,6 +54,11 @@ function AdminSidebar() {
                     icon: FolderPlus,
                 },
                 {
+                    label: "Categories",
+                    to: "/admin/categories",
+                    icon: Layers
+                },
+                {
                     label: "Products",
                     to: "/admin/products",
                     icon: ShoppingBag,
@@ -60,6 +67,21 @@ function AdminSidebar() {
                     label: "Add Product",
                     to: "/admin/product/add",
                     icon: FolderPlus,
+                },
+            ],
+        },
+        {
+            title: "BANNERS",
+            items: [
+                {
+                    label: "Add Banner",
+                    to: "/admin/banners/add",
+                    icon: ImagePlus,
+                },
+                {
+                    label: "Manage Banners",
+                    to: "/admin/banners",
+                    icon: ImageIcon,
                 },
             ],
         },

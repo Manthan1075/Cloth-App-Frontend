@@ -4,7 +4,6 @@ const SERVER_URL = `${import.meta.env.VITE_SERVER_URL}/api/hero-section`;
 
 const api = axios.create({
   baseURL: SERVER_URL,
-  timeout: 10000,
   withCredentials: true,
 });
 

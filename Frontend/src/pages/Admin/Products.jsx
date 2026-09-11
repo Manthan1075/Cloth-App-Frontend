@@ -21,7 +21,6 @@ import {
   ArrowUpDown,
   Package,
   Layers,
-  Tag,
   ToggleLeft,
   ToggleRight,
 } from "lucide-react";
@@ -166,11 +165,10 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
           <button
             key={page}
             onClick={() => onPageChange(page)}
-            className={`w-9 h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-              page === currentPage
-                ? "bg-neutral-950 text-white shadow-md"
-                : "border border-neutral-200 text-neutral-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700"
-            }`}
+            className={`w-9 h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${page === currentPage
+              ? "bg-neutral-950 text-white shadow-md"
+              : "border border-neutral-200 text-neutral-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-700"
+              }`}
           >
             {page}
           </button>

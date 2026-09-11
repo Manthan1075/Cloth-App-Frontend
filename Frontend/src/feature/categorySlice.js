@@ -113,6 +113,8 @@ const categorySlice = createSlice({
         const res = action.payload;
         if (Array.isArray(res)) {
           state.categoryTree = res;
+        } else if (res && Array.isArray(res.categories)) {
+          state.categoryTree = res.categories;
         } else if (res && Array.isArray(res.categoryTree)) {
           state.categoryTree = res.categoryTree;
         } else if (res && Array.isArray(res.tree)) {

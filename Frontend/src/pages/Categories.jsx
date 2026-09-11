@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCategoryTree } from "../feature/categorySlice";
+import { getProducts } from "../services/ProductServices";
+import ProductCard from "../components/ProductCard";
 import Loader from "../components/Loader";
 
 import {
@@ -708,12 +710,15 @@ function CategoryCard({ node, index, forceOpen = false }) {
 
 function Categories() {
   const dispatch = useDispatch();
+  const { slug } = useParams();
 
   const { categoryTree, loading } = useSelector(
     (state) => state.category
   );
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [products, setProducts] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(false);
 
   /* =======================================================
      FETCH
@@ -724,16 +729,72 @@ function Categories() {
   }, [dispatch]);
 
   /* =======================================================
+     FETCH PRODUCTS WHEN SLUG IS PRESENT
+  ======================================================= */
+
+  // Find the matching category from the tree for the current slug
+  const matchedCategory = useMemo(() => {
+    if (!slug) return null;
+    function findInTree(nodes) {
+      for (const node of nodes) {
+        if (node.slug === slug) return node;
+        if (node.children && node.children.length > 0) {
+          const found = findInTree(node.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+    const tree = categoryTree && categoryTree.length > 0 ? categoryTree : FALLBACK_TREE;
+    return findInTree(tree);
+  }, [slug, categoryTree]);
+
+  useEffect(() => {
+    if (!matchedCategory?._id || matchedCategory._id.startsWith('f')) return;
+    const fetchCategoryProducts = async () => {
+      setLoadingProducts(true);
+      try {
+        const res = await getProducts({ category: matchedCategory._id, limit: 20 });
+        if (res?.products) {
+          setProducts(res.products);
+        } else if (Array.isArray(res)) {
+          setProducts(res);
+        }
+      } catch (error) {
+        console.error("Error fetching category products:", error);
+      } finally {
+        setLoadingProducts(false);
+      }
+    };
+    fetchCategoryProducts();
+  }, [matchedCategory]);
+
+  /* =======================================================
      DATA
   ======================================================= */
 
   const treeData = useMemo(() => {
-    if (categoryTree && categoryTree.length > 0) {
-      return categoryTree;
+    const tree = (categoryTree && categoryTree.length > 0)
+      ? categoryTree
+      : FALLBACK_TREE;
+
+    // If slug is present, filter to only the matching category
+    if (slug) {
+      function findInTree(nodes) {
+        for (const node of nodes) {
+          if (node.slug === slug) return [node];
+          if (node.children && node.children.length > 0) {
+            const found = findInTree(node.children);
+            if (found) return found;
+          }
+        }
+        return null;
+      }
+      return findInTree(tree) || [];
     }
 
-    return FALLBACK_TREE;
-  }, [categoryTree]);
+    return tree;
+  }, [categoryTree, slug]);
 
   /* =======================================================
      SEARCH
@@ -1229,6 +1290,53 @@ function Categories() {
         )}
 
       </section>
+
+      {/* ===================================================
+          PRODUCTS FOR SINGLE CATEGORY
+      =================================================== */}
+
+      {slug && treeData.length > 0 && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 pb-10 sm:pb-14">
+          <div className="flex items-end justify-between gap-4 mb-7">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-600 mb-1.5">
+                Products
+              </p>
+              <h2
+                className="text-2xl sm:text-3xl font-medium text-neutral-900"
+                style={{ fontFamily: "Cormorant Garamond, serif" }}
+              >
+                {treeData[0]?.name} Collection
+              </h2>
+            </div>
+          </div>
+
+          {loadingProducts ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="bg-white rounded-2xl border border-neutral-200/80 overflow-hidden">
+                  <div className="w-full aspect-[3/4] bg-neutral-200 animate-pulse" />
+                  <div className="p-4 space-y-3">
+                    <div className="h-3 w-20 bg-neutral-200 rounded animate-pulse" />
+                    <div className="h-5 w-full bg-neutral-200 rounded animate-pulse" />
+                    <div className="h-5 w-24 bg-neutral-200 rounded animate-pulse" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : products.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {products.map((product) => (
+                <ProductCard key={product._id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16">
+              <p className="text-neutral-500 text-lg">No products in this category yet.</p>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* ===================================================
           BOTTOM CTA
