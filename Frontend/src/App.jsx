@@ -8,8 +8,13 @@ import Categories from "./pages/Categories";
 import Product from "./pages/Client/Product";
 import Cart from "./pages/Client/Cart";
 import OrderDetailes from "./pages/Client/OrderDetailes";
+import Checkout from "./pages/Client/Checkout";
+import OrderConfirmation from "./pages/Client/OrderConfirmation";
+import OrderDetail from "./pages/Client/OrderDetail";
 import LoginForm from "./pages/Client/LoginForm";
 import SignupForm from "./pages/Client/SignupForm";
+import SearchResult from "./pages/Client/SearchResult";
+import Profile from "./pages/Client/Profile";
 
 // Admin Pages & Layout
 import AddCategory from "./pages/Admin/AddCategory";
@@ -24,20 +29,7 @@ import AdminVariants from "./pages/Admin/Variants";
 import AdminCategories from "./pages/Admin/Categories";
 import AddBanner from "./pages/Admin/AddBanner";
 import AdminBanners from "./pages/Admin/Banners";
-
-function AdminUsersPlaceholder() {
-  return (
-    <div className="space-y-6 font-body">
-      <div className="pb-4 border-b border-neutral-200">
-        <h1 className="text-2xl font-bold text-neutral-900">User Management</h1>
-        <p className="text-xs text-neutral-500 mt-1">Manage registered customers and store administrators</p>
-      </div>
-      <div className="bg-white rounded-2xl border border-neutral-200 p-8 text-center">
-        <p className="text-sm font-semibold text-neutral-700">User &amp; Customer details list will be displayed here.</p>
-      </div>
-    </div>
-  );
-}
+import AdminUsersManagement from "./pages/Admin/UsersManagement";
 
 function NotFound() {
   return (
@@ -65,7 +57,13 @@ function App() {
           <Route path="/category/:slug" element={<Categories />} />
           <Route path="/product/:productID" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order-confirmation" element={<OrderConfirmation />} />
           <Route path="/orders" element={<OrderDetailes />} />
+          <Route path="/orders/:orderId" element={<OrderDetail />} />
+          <Route path="/orders/:orderId" element={<OrderDetailes />} />
+          <Route path="/search" element={<SearchResult />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
 
         {/* ================= ADMIN ROUTES ================= */}
@@ -82,7 +80,7 @@ function App() {
             <Route path="orders" element={<AdminOrders />} />
             <Route path="banners" element={<AdminBanners />} />
             <Route path="banners/add" element={<AddBanner />} />
-            <Route path="users" element={<AdminUsersPlaceholder />} />
+            <Route path="users" element={<AdminUsersManagement />} />
           </Route>
         </Route>
 

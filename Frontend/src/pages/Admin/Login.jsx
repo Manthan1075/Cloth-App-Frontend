@@ -108,7 +108,7 @@ function Login() {
         <div className="w-7 h-px bg-[#BFBAB2] mb-3"></div>
 
         <h1 className="text-3xl font-light tracking-[0.25em] uppercase text-[#1A1A1A]">
-          CK FASHION
+          AUREVE
         </h1>
 
         <p className="text-[11px] font-semibold tracking-[0.12em] uppercase text-emerald-600 mt-1 mb-6 flex items-center gap-1.5">

@@ -1,6 +1,10 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { Heart, ShoppingBag, Eye, Star, Sparkles } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Heart, ShoppingBag, Star, Sparkles, Check } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart } from "../feature/cartSlice";
+import { toggleWishlist } from "../feature/wishlistSlice";
+import { toast } from "react-hot-toast";
 
 function ProductCard({
   // Accept full product object or individual props
@@ -21,49 +25,98 @@ function ProductCard({
   badge = "",
   onAddToCart,
   onWishlistToggle,
-  isWishlisted: initialWishlisted = false
+  isWishlisted: initialWishlisted = false,
 }) {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const wishlistItems = useSelector((state) => state.wishlist?.items || []);
+
   // Extract data from product object if passed, otherwise use standalone props
   const id = product?._id || productID || product?.slug || "#";
   const title = product?.name || name || "Luxury Apparel";
 
   // Handle variant images or single cover image
   const defaultImage = "/images/hero_banner_1.jpg";
-  const primaryImage = product?.coverImage || product?.images?.[0] || image || defaultImage;
-  const secondaryImage = product?.images?.[1] || product?.variants?.[0]?.images?.[1] || null;
+  const primaryImage =
+    product?.coverImage || product?.images?.[0] || image || defaultImage;
+  const secondaryImage =
+    product?.images?.[1] || product?.variants?.[0]?.images?.[1] || null;
 
   // Pricing calculations
-  const finalSellingPrice = product?.sellingPrice ?? sellingPrice ?? product?.price ?? price ?? 999;
-  const finalMrp = product?.mrp ?? mrp ?? (finalSellingPrice > 0 ? Math.round(finalSellingPrice * 1.3) : null);
+  const finalSellingPrice =
+    product?.sellingPrice ?? sellingPrice ?? product?.price ?? price ?? 999;
+  const finalMrp =
+    product?.mrp ??
+    mrp ??
+    (finalSellingPrice > 0 ? Math.round(finalSellingPrice * 1.3) : null);
 
   // Calculate discount percentage
-  const discountPercent = finalMrp && finalMrp > finalSellingPrice
-    ? Math.round(((finalMrp - finalSellingPrice) / finalMrp) * 100)
-    : 0;
+  const discountPercent =
+    finalMrp && finalMrp > finalSellingPrice
+      ? Math.round(((finalMrp - finalSellingPrice) / finalMrp) * 100)
+      : 0;
 
-  const inStock = product?.isAvailable !== undefined ? product.isAvailable : isAvailable;
+  const inStock =
+    product?.isAvailable !== undefined ? product.isAvailable : isAvailable;
   const fabricType = product?.fabric || fabric || "";
   const categoryName = product?.category?.name || category || "";
 
+  // Check if wishlisted from Redux store
+  const isInWishlist = wishlistItems.some(
+    (item) => (item._id || item.id) === id,
+  );
+
   // Local interactive states
-  const [isWishlisted, setIsWishlisted] = useState(initialWishlisted);
+  const [isWishlisted, setIsWishlisted] = useState(
+    initialWishlisted || isInWishlist,
+  );
   const [isHovered, setIsHovered] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
 
   const handleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
-    if (onWishlistToggle) {
-      onWishlistToggle(product || { id, title, finalSellingPrice });
-    }
+    const newState = !isWishlisted;
+    setIsWishlisted(newState);
+    const productPayload = product || {
+      _id: id,
+      name: title,
+      sellingPrice: finalSellingPrice,
+    };
+    dispatch(toggleWishlist(productPayload));
+    if (onWishlistToggle) onWishlistToggle(productPayload);
+    toast(newState ? "Added to wishlist ❤️" : "Removed from wishlist", {
+      duration: 1800,
+      style: { fontSize: "13px" },
+    });
   };
 
   const handleCartClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (inStock && onAddToCart) {
-      onAddToCart(product || { id, title, finalSellingPrice });
+    if (!inStock) return;
+    const cartPayload = product
+      ? { ...product, quantity: 1 }
+      : {
+          _id: id,
+          name: title,
+          sellingPrice: finalSellingPrice,
+          mrp: finalMrp,
+          quantity: 1,
+        };
+    if (!cartPayload.variantId && !cartPayload.selectedVariant?._id && !cartPayload.variant?._id) {
+      toast("Choose a size and color before adding this item.");
+      navigate(`/product/${id}`);
+      return;
     }
+    dispatch(addToCart(cartPayload));
+    if (onAddToCart) onAddToCart(cartPayload);
+    setAddedToCart(true);
+    toast.success(`"${title}" added to cart!`, {
+      duration: 2000,
+      style: { fontSize: "13px" },
+    });
+    setTimeout(() => setAddedToCart(false), 2000);
   };
 
   return (
@@ -115,14 +168,16 @@ function ProductCard({
             type="button"
             onClick={handleWishlist}
             aria-label="Add to Wishlist"
-            className={`absolute top-3 right-3 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 shadow-md ${isWishlisted
-              ? "bg-rose-50 text-rose-500 border border-rose-200 scale-110"
-              : "bg-white/80 text-neutral-600 hover:bg-white hover:text-rose-500 border border-white/40 hover:scale-110"
-              }`}
+            className={`absolute top-3 right-3 z-20 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 shadow-md ${
+              isWishlisted
+                ? "bg-rose-50 text-rose-500 border border-rose-200 scale-110"
+                : "bg-white/80 text-neutral-600 hover:bg-white hover:text-rose-500 border border-white/40 hover:scale-110"
+            }`}
           >
             <Heart
-              className={`w-4 h-4 transition-colors ${isWishlisted ? "fill-rose-500 text-rose-500" : ""
-                }`}
+              className={`w-4 h-4 transition-colors ${
+                isWishlisted ? "fill-rose-500 text-rose-500" : ""
+              }`}
             />
           </button>
 
@@ -132,13 +187,25 @@ function ProductCard({
               type="button"
               onClick={handleCartClick}
               disabled={!inStock}
-              className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all duration-300 ${inStock
-                ? "bg-neutral-950 text-white hover:bg-amber-500 hover:text-neutral-950 active:scale-98"
-                : "bg-neutral-300 text-neutral-500 cursor-not-allowed"
-                }`}
+              className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all duration-300 ${
+                inStock
+                  ? addedToCart
+                    ? "bg-emerald-500 text-white scale-[0.98]"
+                    : "bg-neutral-950 text-white hover:bg-amber-500 hover:text-neutral-950 active:scale-98"
+                  : "bg-neutral-300 text-neutral-500 cursor-not-allowed"
+              }`}
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span>{inStock ? "Add to Cart" : "Sold Out"}</span>
+              {addedToCart ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>Added!</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>{inStock ? "Add to Cart" : "Sold Out"}</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -167,11 +234,11 @@ function ProductCard({
             {/* Price section */}
             <div className="flex items-baseline gap-2">
               <span className="text-base sm:text-lg font-bold text-neutral-950">
-                ₹{finalSellingPrice.toLocaleString('en-IN')}
+                ₹{finalSellingPrice.toLocaleString("en-IN")}
               </span>
               {finalMrp && finalMrp > finalSellingPrice && (
                 <span className="text-xs text-neutral-400 line-through">
-                  ₹{finalMrp.toLocaleString('en-IN')}
+                  ₹{finalMrp.toLocaleString("en-IN")}
                 </span>
               )}
             </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { ArrowLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ShieldCheck, Sparkles, Phone, Lock, ChevronRight, UserPlus } from 'lucide-react';
 import { PinInput, Button } from '@mantine/core';
 import { sendOTP, createUser } from '../../services/UserServices.js';
 import { setUser } from '../../feature/userSlice.js';
@@ -87,90 +87,137 @@ function SignupForm() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FAF7F2] flex flex-col md:flex-row font-body">
+    <div className="min-h-screen w-full flex flex-col md:flex-row font-body overflow-hidden relative bg-[#FAF7F2]">
 
-      {/* LEFT: Image panel */}
-      <div className="relative w-full md:w-[50%] lg:w-[58%] h-64 md:h-screen overflow-hidden bg-[#1B1917]">
+      {/* ── Animated Background Orbs ── */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute -top-40 -left-40 w-[420px] h-[420px] rounded-full bg-amber-200/20 blur-3xl animate-pulse" />
+        <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-orange-100/30 blur-3xl" style={{ animation: 'pulse 5s ease-in-out infinite alternate' }} />
+        <div className="absolute top-1/3 right-1/4 w-72 h-72 rounded-full bg-amber-100/15 blur-2xl" style={{ animation: 'pulse 7s ease-in-out infinite alternate-reverse' }} />
+      </div>
+
+      {/* ── LEFT: Image Panel ── */}
+      <div className="relative w-full md:w-[52%] lg:w-[56%] h-56 sm:h-72 md:h-screen overflow-hidden bg-[#1B1917] flex-shrink-0">
         <img
-          src="/images/signup.png"
-          alt="CK Fashion Collection"
-          className="absolute inset-0 w-full h-full object-fill opacity-90 transition-transform duration-700 hover:scale-105"
+          src="/images/Form-Image.png"
+          alt="AUREVE Collection"
+          className="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-[1200ms] hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+        {/* Multi-layer gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-l from-black/30 to-transparent md:hidden" />
 
-        {/* Brand Overlay Tagline on Image */}
-        <div className="absolute bottom-10 left-10 right-10 hidden md:block text-white space-y-2">
-          <div className="flex items-center gap-2 text-[#D4AF37] text-xs font-semibold tracking-widest uppercase">
-            <Sparkles size={14} /> Luxury Redefined
+        {/* Decorative corner accent */}
+        <div className="absolute top-6 left-6 hidden md:flex items-center gap-2">
+          <div className="w-2 h-2 rotate-45 border border-[#D4AF37]/60" />
+          <div className="w-8 h-[1px] bg-[#D4AF37]/60" />
+        </div>
+
+        {/* Brand Overlay Content */}
+        <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 text-white space-y-4">
+          <div className="flex items-center gap-2.5 text-[#D4AF37] text-[11px] font-semibold tracking-[0.25em] uppercase">
+            <Sparkles size={14} className="animate-pulse" />
+            Luxury Redefined
           </div>
-          <h2 className="font-display text-3xl font-light tracking-wide text-[#FAF7F2]">
-            Timeless Elegance & Modern Style
+          <h2 className="font-display text-2xl md:text-4xl lg:text-[42px] font-light tracking-wide text-[#FAF7F2] leading-tight">
+            Timeless Elegance
+            <br className="hidden md:block" />
+            {' '}& Modern Style
           </h2>
-          <p className="text-xs text-[#D9CFC1] max-w-md leading-relaxed">
-            Join the CK Fashion community to unlock curated collections, exclusive drops, and personalized style recommendations.
+          <p className="text-[13px] text-[#C8BEB0] max-w-md leading-relaxed hidden md:block">
+            Join the AUREVE community to unlock curated collections,
+            exclusive drops, and personalized style recommendations.
           </p>
+          {/* Decorative line */}
+          <div className="flex items-center gap-3 pt-2 hidden md:flex">
+            <div className="w-12 h-[1px] bg-gradient-to-r from-[#D4AF37] to-transparent" />
+            <span className="text-[10px] text-[#D4AF37]/70 tracking-[0.2em] uppercase">Est. 2024</span>
+          </div>
         </div>
       </div>
 
-      {/* RIGHT: Form panel */}
-      <div className="w-full md:w-[50%] lg:w-[42%] flex items-center justify-center px-6 py-12 md:py-0">
-        <div className="w-full max-w-[390px]">
+      {/* ── RIGHT: Form Panel ── */}
+      <div className="relative z-10 w-full md:w-[48%] lg:w-[44%] flex items-center justify-center px-5 sm:px-8 py-10 md:py-0">
+        <div className="w-full max-w-[420px]">
 
-          {/* Step Badge */}
-          <div className="flex items-center justify-between mb-2">
-            <p className="tracking-[0.3em] text-[10px] text-[#A9825C] uppercase font-semibold">
-              {step === 'phone' ? 'Step 1 of 2' : 'Step 2 of 2'}
-            </p>
-            {step === 'otp' && (
-              <button
-                type="button"
-                onClick={handleEditNumber}
-                className="flex items-center gap-1.5 text-xs text-[#6B655A] hover:text-[#1B1917] transition-colors underline-offset-4 hover:underline"
-              >
-                <ArrowLeft size={13} />
-                Edit number
-              </button>
-            )}
+          {/* Step Progress Indicator */}
+          <div className="flex items-center gap-3 mb-8">
+            <div className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold transition-all duration-500 ${step === 'phone'
+              ? 'bg-gradient-to-br from-neutral-900 to-neutral-700 text-white shadow-lg shadow-neutral-900/25'
+              : 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25'
+              }`}>
+              {step === 'otp' ? '✓' : '1'}
+            </div>
+            <div className={`flex-1 h-[2px] rounded-full transition-all duration-700 ${step === 'otp'
+              ? 'bg-gradient-to-r from-emerald-500 to-neutral-900'
+              : 'bg-neutral-200'
+              }`} />
+            <div className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold transition-all duration-500 ${step === 'otp'
+              ? 'bg-gradient-to-br from-neutral-900 to-neutral-700 text-white shadow-lg shadow-neutral-900/25'
+              : 'bg-neutral-200 text-neutral-400'
+              }`}>
+              2
+            </div>
           </div>
 
-          <h1 className="font-display text-[32px] md:text-[38px] text-[#1B1917] leading-tight mb-2 font-normal">
-            Welcome to CK Fashion
-          </h1>
+          {/* Header */}
+          <div className="mb-8">
+            <p className="tracking-[0.3em] text-[10px] text-[#C2985B] uppercase font-semibold mb-3 flex items-center gap-2">
+              <span className="w-5 h-[1px] bg-[#C2985B]" />
+              {step === 'phone' ? 'Create Account' : 'Verification'}
+            </p>
+            <h1 className="font-display text-[34px] sm:text-[40px] md:text-[44px] text-[#1B1917] leading-[1.1] mb-3 font-normal">
+              Join AUREVE
+            </h1>
+            <p className="text-[14px] text-[#8A8279] leading-relaxed">
+              {step === 'phone' ? (
+                'Enter your mobile number to create your account and start shopping.'
+              ) : (
+                <>
+                  Enter the 6-digit verification code sent to{' '}
+                  <span className="font-semibold text-[#1B1917]">+91 {mobile}</span>
+                </>
+              )}
+            </p>
+          </div>
 
-          <p className="text-sm text-[#6B655A] mb-8 leading-relaxed">
-            {step === 'phone' ? (
-              'Enter your mobile number to create your account or sign in.'
-            ) : (
-              <>
-                Enter the 6-digit code sent to <span className="font-semibold text-[#1B1917]">+91 {mobile}</span>.
-              </>
-            )}
-          </p>
-
-          {/* STEP 1: PHONE INPUT */}
+          {/* ── STEP 1: Phone Input ── */}
           {step === 'phone' && (
-            <form onSubmit={handleSendOtp} className="space-y-6">
+            <form onSubmit={handleSendOtp} className="space-y-7">
               <div>
-                <label className="text-xs text-[#6B655A] uppercase tracking-wider block mb-2 font-medium">
-                  Mobile number
+                <label className="text-[11px] text-[#8A8279] uppercase tracking-[0.15em] block mb-2.5 font-semibold">
+                  Mobile Number
                 </label>
-                <div className="flex items-center border-b-2 border-[#D9CFC1] focus-within:border-[#1B1917] transition-colors pb-1">
-                  <span className="text-sm font-semibold text-[#1B1917] pr-3 border-r border-[#D9CFC1]">
-                    +91
-                  </span>
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
-                    placeholder="Enter 10-digit mobile number"
-                    autoFocus
-                    className="w-full bg-transparent outline-none py-2.5 pl-3 text-[15px] text-[#1B1917] placeholder:text-[#B4AB9C] font-medium"
-                  />
+                <div className="relative group">
+                  <div className="absolute left-0 top-0 bottom-0 flex items-center pl-4">
+                    <Phone size={16} className="text-[#B4AB9C] group-focus-within:text-[#C2985B] transition-colors" />
+                  </div>
+                  <div className="flex items-center rounded-2xl border-2 border-[#E5DDD2] bg-white/70 backdrop-blur-sm focus-within:border-[#1B1917] focus-within:bg-white focus-within:shadow-lg focus-within:shadow-neutral-900/5 transition-all duration-300">
+                    <span className="text-sm font-semibold text-[#1B1917] pl-11 pr-3 py-4 border-r border-[#E5DDD2]">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
+                      placeholder="Enter 10-digit number"
+                      autoFocus
+                      className="w-full bg-transparent outline-none py-4 px-4 text-[15px] text-[#1B1917] placeholder:text-[#C4BDB2] font-medium tracking-wide"
+                    />
+                    {mobileValid && (
+                      <div className="pr-4">
+                        <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+                          <span className="text-white text-[10px] font-bold">✓</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 {mobile.length > 0 && !mobileValid && (
-                  <p className="text-[11px] text-red-500 mt-1.5">
+                  <p className="text-[11px] text-red-500 mt-2 pl-1 flex items-center gap-1">
+                    <span className="inline-block w-1 h-1 rounded-full bg-red-500" />
                     Please enter a valid 10-digit Indian mobile number.
                   </p>
                 )}
@@ -182,58 +229,71 @@ function SignupForm() {
                 size="lg"
                 loading={loading}
                 disabled={!mobileValid || loading}
-                className="h-14 rounded-xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 text-white font-semibold tracking-[0.18em] uppercase shadow-xl shadow-black/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl active:scale-[0.98] disabled:from-neutral-300 disabled:to-neutral-300 disabled:text-neutral-500 disabled:shadow-none"
+                className="h-[56px] rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 text-white font-semibold tracking-[0.18em] uppercase text-[13px] shadow-xl shadow-black/15 transition-all duration-300 hover:shadow-2xl hover:shadow-black/25 hover:scale-[1.015] active:scale-[0.985] disabled:from-neutral-200 disabled:to-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:scale-100 relative overflow-hidden group"
               >
-                Send OTP
+                <span className="relative z-10 flex items-center justify-center gap-2">
+                  Send OTP
+                  <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                </span>
               </Button>
             </form>
           )}
 
-          {/* STEP 2: OTP INPUT */}
+          {/* ── STEP 2: OTP Input ── */}
           {step === 'otp' && (
-            <form onSubmit={handleVerify} className="space-y-8">
-              <div className="flex items-center justify-between bg-[#EFECE6] px-3.5 py-2 rounded-md">
-                <div className="flex items-center gap-2 text-[#3B6D11]">
-                  <ShieldCheck size={16} />
+            <form onSubmit={handleVerify} className="space-y-7">
+              {/* OTP Sent Confirmation Banner */}
+              <div className="flex items-center justify-between bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200/60 px-4 py-3 rounded-2xl">
+                <div className="flex items-center gap-2.5 text-emerald-700">
+                  <div className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                    <ShieldCheck size={14} />
+                  </div>
                   <span className="text-xs font-medium">OTP sent to +91 {mobile}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleEditNumber}
-                  className="text-xs text-[#6B655A] hover:text-[#1B1917] underline font-medium"
+                  className="text-[11px] text-emerald-700 hover:text-emerald-900 font-semibold underline underline-offset-4 transition-colors flex items-center gap-1"
                 >
+                  <ArrowLeft size={11} />
                   Change
                 </button>
               </div>
 
-              {/* MANTINE OTP PIN INPUT */}
-              <div className="flex justify-center py-2">
-                <PinInput
-                  length={6}
-                  type="number"
-                  value={otp}
-                  onChange={setOtp}
-                  size="xl"
-                  autoFocus
-                  oneTimeCode
-                  styles={{
-                    input: {
-                      borderTop: 'none',
-                      borderLeft: 'none',
-                      borderRight: 'none',
-                      borderBottom: '2px solid #D9CFC1',
-                      borderRadius: 0,
-                      backgroundColor: 'transparent',
-                      fontSize: '1.5rem',
-                      fontWeight: '600',
-                      color: '#1B1917',
-                      transition: 'border-color 0.2s ease',
-                      '&:focus': {
-                        borderBottomColor: '#1B1917',
+              {/* OTP Pin Input */}
+              <div>
+                <label className="text-[11px] text-[#8A8279] uppercase tracking-[0.15em] block mb-3 font-semibold flex items-center gap-2">
+                  <Lock size={12} />
+                  Verification Code
+                </label>
+                <div className="flex justify-center py-1">
+                  <PinInput
+                    length={6}
+                    type="number"
+                    value={otp}
+                    onChange={setOtp}
+                    size="xl"
+                    autoFocus
+                    oneTimeCode
+                    styles={{
+                      input: {
+                        border: '2px solid #E5DDD2',
+                        borderRadius: '14px',
+                        backgroundColor: 'rgba(255,255,255,0.7)',
+                        backdropFilter: 'blur(8px)',
+                        fontSize: '1.35rem',
+                        fontWeight: '700',
+                        color: '#1B1917',
+                        transition: 'all 0.3s ease',
+                        '&:focus': {
+                          borderColor: '#1B1917',
+                          backgroundColor: '#fff',
+                          boxShadow: '0 4px 20px rgba(27, 25, 23, 0.08)',
+                        }
                       }
-                    }
-                  }}
-                />
+                    }}
+                  />
+                </div>
               </div>
 
               <Button
@@ -242,35 +302,73 @@ function SignupForm() {
                 size="lg"
                 loading={loading}
                 disabled={!otpComplete || loading}
-                className="h-14 rounded-xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 text-white font-semibold tracking-[0.18em] uppercase shadow-xl shadow-black/20 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl active:scale-[0.98] disabled:from-neutral-300 disabled:to-neutral-300 disabled:text-neutral-500 disabled:shadow-none"
+                className="h-[56px] rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 text-white font-semibold tracking-[0.18em] uppercase text-[13px] shadow-xl shadow-black/15 transition-all duration-300 hover:shadow-2xl hover:shadow-black/25 hover:scale-[1.015] active:scale-[0.985] disabled:from-neutral-200 disabled:to-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:scale-100 relative overflow-hidden group"
               >
-                Verify & continue
+                <span className="relative z-10 flex items-center justify-center gap-2">
+                  Verify & Continue
+                  <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+                </span>
               </Button>
 
-              <div className="text-center text-sm text-[#6B655A]">
+              {/* Resend OTP */}
+              <div className="text-center">
                 {resendIn > 0 ? (
-                  <p>Resend code in <span className="text-[#1B1917] font-semibold">{resendIn}s</span></p>
+                  <p className="text-sm text-[#8A8279]">
+                    Resend code in{' '}
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-neutral-100 text-[#1B1917] font-bold text-xs">
+                      {resendIn}
+                    </span>
+                  </p>
                 ) : (
                   <button
                     type="button"
                     onClick={handleResendOtp}
                     disabled={loading}
-                    className="text-[#1B1917] font-semibold underline underline-offset-4 hover:text-black transition-colors disabled:opacity-50"
+                    className="text-sm text-[#1B1917] font-semibold underline underline-offset-4 hover:text-black transition-colors disabled:opacity-50 flex items-center gap-1.5 mx-auto"
                   >
-                    Resend code
+                    Resend verification code
                   </button>
                 )}
               </div>
             </form>
           )}
 
+          {/* Divider */}
+          <div className="flex items-center gap-4 mt-10 mb-6">
+            <div className="flex-1 h-[1px] bg-gradient-to-r from-transparent via-[#D9CFC1] to-transparent" />
+            <span className="text-[10px] text-[#B4AB9C] uppercase tracking-[0.2em] font-medium">or</span>
+            <div className="flex-1 h-[1px] bg-gradient-to-r from-transparent via-[#D9CFC1] to-transparent" />
+          </div>
+
           {/* Footer Link */}
-          <p className="text-center text-sm text-[#6B655A] mt-12">
+          <p className="text-center text-[14px] text-[#8A8279]">
             Already have an account?{' '}
-            <Link to="/login" className="text-[#1B1917] font-semibold underline underline-offset-4 hover:text-black transition-colors">
+            <Link
+              to="/login"
+              className="text-[#1B1917] font-semibold hover:text-[#C2985B] transition-colors relative group"
+            >
               Log in
+              <span className="absolute -bottom-0.5 left-0 w-full h-[1.5px] bg-[#C2985B] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
             </Link>
           </p>
+
+          {/* Trust Badges */}
+          <div className="flex items-center justify-center gap-6 mt-10 pt-6 border-t border-[#E5DDD2]/60">
+            <div className="flex items-center gap-1.5 text-[10px] text-[#B4AB9C] uppercase tracking-wider">
+              <ShieldCheck size={12} className="text-[#C2985B]" />
+              Secure
+            </div>
+            <div className="w-[3px] h-[3px] rounded-full bg-[#D9CFC1]" />
+            <div className="flex items-center gap-1.5 text-[10px] text-[#B4AB9C] uppercase tracking-wider">
+              <Lock size={12} className="text-[#C2985B]" />
+              Encrypted
+            </div>
+            <div className="w-[3px] h-[3px] rounded-full bg-[#D9CFC1]" />
+            <div className="flex items-center gap-1.5 text-[10px] text-[#B4AB9C] uppercase tracking-wider">
+              <Sparkles size={12} className="text-[#C2985B]" />
+              Premium
+            </div>
+          </div>
         </div>
       </div>
     </div>

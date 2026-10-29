@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
   ShoppingCart,
@@ -10,13 +10,20 @@ import {
   TrendingUp,
   ArrowRight,
   Sparkles,
-  LayoutDashboard
+  LayoutDashboard,
+  Heart,
+  LogOut,
+  ChevronRight,
+  Settings,
+  ShoppingBag,
 } from "lucide-react";
 import Logo from "./Logo";
 import Footer from "./Footer";
 import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { Avatar } from "@mantine/core";
+import { clearUser } from "../feature/userSlice";
+import { clearCart } from "../feature/cartSlice";
 
 // Quick trending tags for search modal
 const TRENDING_SEARCHES = [
@@ -31,19 +38,33 @@ const TRENDING_SEARCHES = [
 function Nav() {
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileRef = useRef(null);
   const user = useSelector((state) => state.user?.user);
   const cartTotal = useSelector((state) => state.cart?.totalQuantity || 0);
+  const wishlistTotal = useSelector((state) => state.wishlist?.items?.length || 0);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && showSearch) {
-        setShowSearch(false);
+      if (e.key === "Escape") {
+        if (showSearch) setShowSearch(false);
+        if (showProfileMenu) setShowProfileMenu(false);
+      }
+    };
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfileMenu(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showSearch]);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showSearch, showProfileMenu]);
 
   // Handle Search Submission
   const handleSearchSubmit = (e) => {
@@ -58,6 +79,15 @@ function Nav() {
     setSearchQuery(tag);
     navigate(`/search?q=${encodeURIComponent(tag)}`);
     setShowSearch(false);
+  };
+
+  const handleLogout = () => {
+    dispatch(clearUser());
+    dispatch(clearCart());
+    localStorage.removeItem("token");
+    localStorage.removeItem("cartItems");
+    setShowProfileMenu(false);
+    navigate("/login");
   };
 
   return (
@@ -163,23 +193,109 @@ function Nav() {
 
             {/* User Profile / Login Avatar */}
             {user ? (
-              <Link
-                to="/profile"
-                className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-neutral-100 transition-colors"
-              >
-                <Avatar
-                  src={user.avatar}
-                  alt={user.name || "User Profile"}
-                  radius="xl"
-                  size="sm"
-                  color="amber"
+              <div className="relative" ref={profileRef}>
+                <button
+                  type="button"
+                  onClick={() => setShowProfileMenu((v) => !v)}
+                  className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-neutral-100 transition-colors"
                 >
-                  {user.name ? user.name.charAt(0).toUpperCase() : "U"}
-                </Avatar>
-                <span className="hidden lg:inline text-xs font-medium text-neutral-800 max-w-[100px] truncate">
-                  {user.name || "My Account"}
-                </span>
-              </Link>
+                  <Avatar
+                    src={user.avatar}
+                    alt={user.name || "User Profile"}
+                    radius="xl"
+                    size="sm"
+                    color="amber"
+                  >
+                    {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                  </Avatar>
+                  <span className="hidden lg:inline text-xs font-medium text-neutral-800 max-w-[100px] truncate">
+                    {user.name || "My Account"}
+                  </span>
+                </button>
+
+                {/* Profile Dropdown */}
+                {showProfileMenu && (
+                  <div className="absolute right-0 top-full mt-3 w-72 bg-white rounded-2xl shadow-2xl border border-neutral-200/80 z-50 overflow-hidden animate-fadeIn">
+                    {/* User Info Header */}
+                    <div className="bg-gradient-to-r from-neutral-950 to-amber-900 px-4 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-full ring-2 ring-amber-400/60 overflow-hidden bg-amber-800 flex items-center justify-center shrink-0">
+                          {user.avatar ? (
+                            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                          ) : (
+                            <span className="text-white text-base font-bold">
+                              {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-white font-semibold text-sm truncate">{user.name || "My Account"}</p>
+                          <p className="text-neutral-400 text-xs truncate">{user.email || user.phone || ""}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Quick Stats */}
+                    <div className="grid grid-cols-3 divide-x divide-neutral-100 border-b border-neutral-100">
+                      {[
+                        { label: "Cart",     value: cartTotal,     icon: ShoppingCart },
+                        { label: "Wishlist", value: wishlistTotal,  icon: Heart },
+                      ].slice(0, 2).map((s) => (
+                        <div key={s.label} className="flex flex-col items-center py-3 col-span-1 gap-0.5">
+                          <s.icon className="w-4 h-4 text-amber-500 mb-0.5" />
+                          <span className="text-base font-bold text-neutral-900">{s.value}</span>
+                          <span className="text-[10px] text-neutral-400">{s.label}</span>
+                        </div>
+                      ))}
+                      <div className="flex flex-col items-center py-3 col-span-1 gap-0.5">
+                        <Package className="w-4 h-4 text-amber-500 mb-0.5" />
+                        <span className="text-base font-bold text-neutral-900">•••</span>
+                        <span className="text-[10px] text-neutral-400">Orders</span>
+                      </div>
+                    </div>
+
+                    {/* Menu Items */}
+                    <div className="py-1">
+                      {[
+                        { label: "My Profile",   icon: User,        to: "/profile",       desc: "View & edit your profile" },
+                        { label: "My Orders",    icon: Package,     to: "/orders",        desc: "Track your orders" },
+                        { label: "Wishlist",     icon: Heart,       to: "/wishlist",      desc: "Your saved items" },
+                        { label: "Cart",         icon: ShoppingBag, to: "/cart",          desc: "Review your cart" },
+                        { label: "New Arrivals", icon: Sparkles,    to: "/category/new",  desc: "Latest collections" },
+                      ].map((item) => (
+                        <Link
+                          key={item.label}
+                          to={item.to}
+                          onClick={() => setShowProfileMenu(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 hover:bg-amber-50 transition-colors group"
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-amber-100 transition-colors flex items-center justify-center shrink-0">
+                            <item.icon className="w-4 h-4 text-neutral-600 group-hover:text-amber-600 transition-colors" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-neutral-900 group-hover:text-amber-700 transition-colors">{item.label}</p>
+                            <p className="text-[11px] text-neutral-400">{item.desc}</p>
+                          </div>
+                          <ChevronRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-amber-400 transition-colors shrink-0" />
+                        </Link>
+                      ))}
+                    </div>
+
+                    {/* Divider + Logout */}
+                    <div className="border-t border-neutral-100 px-4 py-3">
+                      <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-3 text-red-600 hover:text-red-700 text-sm font-medium group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-red-50 group-hover:bg-red-100 transition-colors flex items-center justify-center shrink-0">
+                          <LogOut className="w-4 h-4 text-red-500" />
+                        </div>
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link
                 to="/login"

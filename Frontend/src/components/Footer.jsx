@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-    ShoppingBag,
     Mail,
     Phone,
     MapPin,
@@ -11,13 +10,13 @@ import {
     Send,
     ChevronUp,
 } from "lucide-react";
-
 import {
     FaInstagram,
     FaFacebookF,
     FaTwitter,
     FaYoutube,
 } from "react-icons/fa";
+import Logo from "./Logo";
 
 /* ──────────────── FOOTER DATA ──────────────── */
 
@@ -110,18 +109,8 @@ function Footer() {
                     {/* ── Column 1: Brand Identity ── */}
                     <div className="lg:col-span-4 space-y-6">
                         {/* Logo */}
-                        <Link to="/" className="inline-flex items-center gap-3 group">
-                            <ShoppingBag className="w-6 h-6 text-white group-hover:text-amber-400 transition-colors" strokeWidth={1.5} />
-                            <span
-                                className="text-3xl text-white group-hover:text-amber-400 transition-colors"
-                                style={{ fontFamily: "Cormorant Garamond, serif" }}
-                            >
-                                CK
-                            </span>
-                            <div className="h-6 w-px bg-neutral-700 group-hover:bg-amber-500/40 transition-colors" />
-                            <span className="tracking-[0.45em] uppercase text-sm text-white group-hover:text-amber-400 transition-colors">
-                                FASHION
-                            </span>
+                        <Link to="/" className="inline-flex items-center group">
+                            <Logo size="md" theme="light" />
                         </Link>
 
                         <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">
@@ -244,7 +233,7 @@ function Footer() {
                     {/* Copyright */}
                     <p className="text-xs text-neutral-500 text-center sm:text-left">
                         © {new Date().getFullYear()}{" "}
-                        <span className="text-neutral-300 font-medium">CK Fashion</span>. All rights reserved. Crafted with{" "}
+                        <span className="text-neutral-300 font-medium">AUREVE</span>. All rights reserved. Crafted with{" "}
                         <Heart className="w-3 h-3 inline-block text-amber-500 fill-amber-500 -mt-0.5" /> in India.
                     </p>
 
