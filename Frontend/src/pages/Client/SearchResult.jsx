@@ -135,7 +135,7 @@ function SearchResult() {
                 Browse Categories
               </Link>
               <Link
-                to="/category/new"
+                to="/new-arrivals"
                 className="px-5 py-2.5 rounded-full border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:border-amber-400 transition-all flex items-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />

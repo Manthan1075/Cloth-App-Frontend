@@ -4,7 +4,7 @@ const SERVER_URL = `${import.meta.env.VITE_SERVER_URL}/api/category`;
 
 const api = axios.create({
   baseURL: SERVER_URL,
-  timeout: 30000,
+  timeout: 300000,
   withCredentials: true,
 });
 

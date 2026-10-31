@@ -12,31 +12,6 @@ import {
     Award
 } from 'lucide-react'
 
-// Default fallback banners matching database schema structure
-const FALLBACK_BANNERS = [
-    {
-        _id: 'default-1',
-        title: 'Timeless Elegance & Modern Luxury',
-        image: '/images/hero_banner_1.jpg',
-        redirectUrl: '/category/outerwear',
-        isActive: true,
-    },
-    {
-        _id: 'default-2',
-        title: 'Minimalist Modern Streetwear Essentials',
-        image: '/images/hero_banner_2.jpg',
-        redirectUrl: '/category/mens',
-        isActive: true,
-    },
-    {
-        _id: 'default-3',
-        title: 'Vibrant Summer Resort & Vacation Wear',
-        image: '/images/hero_banner_3.jpg',
-        redirectUrl: '/category/women',
-        isActive: true,
-    }
-]
-
 const TRUST_BADGES = [
     { icon: Truck, text: "Free Express Shipping" },
     { icon: ShieldCheck, text: "Authentic Quality Guarantee" },
@@ -71,8 +46,8 @@ function Banner({
                 isActive: true
             }]
         }
-        // 3. Default fallback banners if no data provided yet
-        return FALLBACK_BANNERS
+        // Show no hero slides until active banners are returned by the API.
+        return []
     }, [banners, image, title, redirectUrl])
 
     const [currentIndex, setCurrentIndex] = useState(0)

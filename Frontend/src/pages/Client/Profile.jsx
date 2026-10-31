@@ -200,14 +200,18 @@ function Profile() {
                             {recentOrders.map((order) => {
                                 const statusCfg = ORDER_STATUS_BADGE[order.status] || ORDER_STATUS_BADGE.PLACED
                                 const StatusIcon = statusCfg.icon
-                                const firstItem = order.items?.[0]
+                                const orderItems = order.orderItems || order.items || []
+                                const firstItem = orderItems[0]
+                                const firstProduct = firstItem?.product || firstItem || {}
+                                const firstVariant = firstItem?.variant || {}
+                                const firstImage = firstVariant.coverImage || firstVariant.images?.[0] || firstProduct.coverImage || firstProduct.images?.[0] || '/images/hero_banner_1.jpg'
                                 return (
                                     <div key={order._id} className="flex items-center gap-4 px-4 sm:px-5 py-4 hover:bg-neutral-50 transition-colors">
                                         {/* Order image */}
                                         <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-neutral-100 overflow-hidden shrink-0 border border-neutral-200">
                                             <img
-                                                src={firstItem?.product?.coverImage || firstItem?.product?.images?.[0] || '/images/hero_banner_1.jpg'}
-                                                alt={firstItem?.product?.name || 'Order'}
+                                                src={firstImage}
+                                                alt={firstProduct.name || 'Order'}
                                                 className="w-full h-full object-cover"
                                                 onError={(e) => { e.target.src = '/images/hero_banner_1.jpg' }}
                                             />
@@ -216,10 +220,10 @@ function Profile() {
                                         {/* Details */}
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-semibold text-neutral-900 truncate">
-                                                {firstItem?.product?.name || `Order #${order._id?.slice(-6)}`}
+                                                {firstProduct.name || `Order #${order._id?.slice(-6)}`}
                                             </p>
                                             <p className="text-xs text-neutral-400 mt-0.5">
-                                                {order.items?.length} item{order.items?.length !== 1 ? 's' : ''} ·{' '}
+                                                {orderItems.length} item{orderItems.length !== 1 ? 's' : ''} ·{' '}
                                                 {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                                             </p>
                                             <div className={`inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full border text-[10px] font-semibold ${statusCfg.cls}`}>

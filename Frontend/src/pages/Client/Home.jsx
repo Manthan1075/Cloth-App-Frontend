@@ -4,11 +4,13 @@ import ProductCard from '../../components/ProductCard.jsx'
 import Banner from '../../components/Banner.jsx'
 import { getProducts } from '../../services/ProductServices.js'
 import { getCategories } from '../../services/CategoryServices.js'
+import { getBanners } from '../../services/HeroSectionService.js'
 import { Loader2 } from 'lucide-react'
 
 function Home() {
     const [categories, setCategories] = useState([])
     const [products, setProducts] = useState([])
+    const [banners, setBanners] = useState([])
     const [loadingCategories, setLoadingCategories] = useState(true)
     const [loadingProducts, setLoadingProducts] = useState(true)
 
@@ -29,6 +31,20 @@ function Home() {
             }
         }
         fetchCategories()
+    }, [])
+
+    // Fetch active storefront banners from the database
+    useEffect(() => {
+        const fetchBanners = async () => {
+            try {
+                const res = await getBanners({ isActive: true, limit: 100 })
+                setBanners(res?.banners || [])
+            } catch (error) {
+                console.error("Error fetching banners:", error)
+                setBanners([])
+            }
+        }
+        fetchBanners()
     }, [])
 
     // Fetch products from the database
@@ -52,7 +68,7 @@ function Home() {
 
     return (
         <div className="w-full min-h-screen">
-            <Banner />
+            <Banner banners={banners} />
 
             {/* Categories Section */}
             {loadingCategories ? (

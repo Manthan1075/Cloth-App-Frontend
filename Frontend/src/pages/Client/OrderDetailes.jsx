@@ -32,7 +32,7 @@ const defaultImage = "/images/hero_banner_1.jpg";
 const STATUS_CONFIG = {
   PLACED: {
     label: "Placed",
-    color: "bg-blue-50 text-blue-700 border-blue-200",
+    color: "bg-red-50 text-blue-700 border-blue-200",
     icon: Clock,
   },
   CONFIRMED: {
@@ -86,11 +86,20 @@ const STATUS_CONFIG = {
    Cancel Order Modal
 ============================================ */
 
-function CancelModal({ isOpen, orderNumber, onConfirm, onCancel, isCancelling }) {
+function CancelModal({
+  isOpen,
+  orderNumber,
+  onConfirm,
+  onCancel,
+  isCancelling,
+}) {
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel} />
+      <div
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        onClick={onCancel}
+      />
       <div className="relative bg-white rounded-2xl border border-neutral-200 shadow-2xl p-6 sm:p-8 max-w-md w-full space-y-5">
         <div className="w-14 h-14 mx-auto rounded-full bg-rose-50 text-rose-500 flex items-center justify-center border border-rose-200">
           <XCircle className="w-6 h-6" />
@@ -213,10 +222,8 @@ function OrderDetailes() {
         toast.success("Order cancelled successfully.");
         setOrders((prev) =>
           prev.map((o) =>
-            o._id === cancelModal.orderId
-              ? { ...o, status: "CANCELLED" }
-              : o
-          )
+            o._id === cancelModal.orderId ? { ...o, status: "CANCELLED" } : o,
+          ),
         );
         setCancelModal({ isOpen: false, orderId: null, orderNumber: "" });
       } else {
@@ -305,25 +312,30 @@ function OrderDetailes() {
             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
               Status:
             </span>
-            {["", "PLACED", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"].map(
-              (status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(status);
-                    setCurrentPage(1);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
-                    statusFilter === status
-                      ? "bg-neutral-900 text-white shadow-sm"
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                  }`}
-                >
-                  {status || "All"}
-                </button>
-              )
-            )}
+            {[
+              "",
+              "PLACED",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+            ].map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => {
+                  setStatusFilter(status);
+                  setCurrentPage(1);
+                }}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                  statusFilter === status
+                    ? "bg-neutral-900 text-white shadow-sm"
+                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                }`}
+              >
+                {status || "All"}
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -365,9 +377,7 @@ function OrderDetailes() {
           <div className="w-20 h-20 mx-auto rounded-full bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-200/60">
             <ShoppingBag className="w-10 h-10" />
           </div>
-          <h2 className="text-xl font-bold text-neutral-900">
-            No orders yet
-          </h2>
+          <h2 className="text-xl font-bold text-neutral-900">No orders yet</h2>
           <p className="text-sm text-neutral-500 max-w-sm mx-auto">
             {statusFilter
               ? "No orders match this filter. Try a different status."
@@ -385,7 +395,8 @@ function OrderDetailes() {
         /* Orders List */
         <div className="space-y-4">
           {orders.map((order) => {
-            const statusConfig = STATUS_CONFIG[order.status] || STATUS_CONFIG.PLACED;
+            const statusConfig =
+              STATUS_CONFIG[order.status] || STATUS_CONFIG.PLACED;
             const StatusIcon = statusConfig.icon;
             const isExpanded = expandedOrder === order._id;
             const items = order.orderItems || [];
@@ -429,7 +440,14 @@ function OrderDetailes() {
                     <span className="text-sm font-bold text-neutral-900">
                       ₹{Number(order.totalAmount || 0).toLocaleString("en-IN")}
                     </span>
-                    <Link to={`/orders/${order._id}`} onClick={(event) => event.stopPropagation()} className="text-xs font-semibold text-amber-700 hover:text-amber-900">Details</Link>
+                    <Link
+                      to={`/orders/${order._id}`}
+                      onClick={(event) => event.stopPropagation()}
+                      aria-label={`View all details for order ${order.orderNumber}`}
+                      className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors"
+                    >
+                      Full details <ArrowRight className="w-3 h-3" />
+                    </Link>
                     <ChevronDown
                       className={`w-4 h-4 text-neutral-400 transition-transform ${
                         isExpanded ? "rotate-180" : ""
@@ -450,6 +468,7 @@ function OrderDetailes() {
                         const image =
                           variantData?.coverImage ||
                           variantData?.images?.[0] ||
+                          itemData?.coverImage ||
                           itemData?.images?.[0] ||
                           defaultImage;
 
@@ -483,7 +502,10 @@ function OrderDetailes() {
                               </div>
                             </div>
                             <p className="text-sm font-bold text-neutral-900 shrink-0">
-                              ₹{Number(item.totalPrice || item.sellingPrice || 0).toLocaleString("en-IN")}
+                              ₹
+                              {Number(
+                                item.totalPrice || item.sellingPrice || 0,
+                              ).toLocaleString("en-IN")}
                             </p>
                           </div>
                         );

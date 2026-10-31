@@ -32,7 +32,7 @@ const TRENDING_SEARCHES = [
   "Summer Dresses",
   "Men's Outerwear",
   "Dupattas",
-  "Lehengas"
+  "Lehengas",
 ];
 
 function Nav() {
@@ -42,7 +42,9 @@ function Nav() {
   const profileRef = useRef(null);
   const user = useSelector((state) => state.user?.user);
   const cartTotal = useSelector((state) => state.cart?.totalQuantity || 0);
-  const wishlistTotal = useSelector((state) => state.wishlist?.items?.length || 0);
+  const wishlistTotal = useSelector(
+    (state) => state.wishlist?.items?.length || 0,
+  );
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -95,7 +97,6 @@ function Nav() {
       {/* Main Top Header Navbar */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80 transition-all duration-300 font-body select-none">
         <div className="max-w-7xl mx-auto h-16 sm:h-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-
           {/* Left: Brand Logo */}
           <Link to="/" className="hover:opacity-90 transition-opacity">
             <Logo />
@@ -106,7 +107,10 @@ function Nav() {
             <NavLink
               to="/"
               className={({ isActive }) =>
-                `transition-colors hover:text-neutral-950 py-1 ${isActive ? "text-neutral-950 font-semibold border-b-2 border-amber-500" : ""
+                `transition-colors hover:text-neutral-950 py-1 ${
+                  isActive
+                    ? "text-neutral-950 font-semibold border-b-2 border-amber-500"
+                    : ""
                 }`
               }
             >
@@ -116,7 +120,10 @@ function Nav() {
             <NavLink
               to="/categories"
               className={({ isActive }) =>
-                `transition-colors hover:text-neutral-950 py-1 ${isActive ? "text-neutral-950 font-semibold border-b-2 border-amber-500" : ""
+                `transition-colors hover:text-neutral-950 py-1 ${
+                  isActive
+                    ? "text-neutral-950 font-semibold border-b-2 border-amber-500"
+                    : ""
                 }`
               }
             >
@@ -126,7 +133,10 @@ function Nav() {
             <NavLink
               to="/orders"
               className={({ isActive }) =>
-                `transition-colors hover:text-neutral-950 py-1 ${isActive ? "text-neutral-950 font-semibold border-b-2 border-amber-500" : ""
+                `transition-colors hover:text-neutral-950 py-1 ${
+                  isActive
+                    ? "text-neutral-950 font-semibold border-b-2 border-amber-500"
+                    : ""
                 }`
               }
             >
@@ -134,22 +144,20 @@ function Nav() {
             </NavLink>
 
             <NavLink
-              to="/category/new"
+              to="/new-arrivals"
               className={({ isActive }) =>
-                `transition-colors hover:text-neutral-950 py-1 flex items-center gap-1 text-amber-700 font-medium ${isActive ? "font-semibold border-b-2 border-amber-500" : ""
+                `transition-colors hover:text-neutral-950 py-1 flex items-center gap-1 text-amber-700 font-medium ${
+                  isActive ? "font-semibold border-b-2 border-amber-500" : ""
                 }`
               }
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
               <span>New Arrivals</span>
             </NavLink>
-
-
           </nav>
 
           {/* Right: Actions (Search, Cart, User Profile) */}
           <div className="flex items-center gap-2 sm:gap-4">
-
             {/* Desktop Inline Search Trigger Pill */}
             <button
               type="button"
@@ -170,11 +178,25 @@ function Nav() {
               <Search className="w-5 h-5" />
             </button>
 
+            {user?.role !== "admin" && (
+              <NavLink
+                to="/wishlist"
+                aria-label="Wishlist"
+                className={({ isActive }) => `relative p-2.5 rounded-full transition-colors ${isActive ? "bg-rose-50 text-rose-600" : "text-neutral-700 hover:bg-neutral-100 hover:text-rose-600"}`}
+              >
+                <Heart className="w-5 h-5" />
+                {wishlistTotal > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">{wishlistTotal > 99 ? "99+" : wishlistTotal}</span>}
+              </NavLink>
+            )}
+
             {/* Cart Icon Link */}
             <NavLink
               to="/cart"
               className={({ isActive }) =>
-                `relative p-2.5 rounded-full transition-colors ${isActive ? "bg-neutral-100 text-neutral-950" : "text-neutral-700 hover:bg-neutral-100"
+                `relative p-2.5 rounded-full transition-colors ${
+                  isActive
+                    ? "bg-neutral-100 text-neutral-950"
+                    : "text-neutral-700 hover:bg-neutral-100"
                 }`
               }
               hidden={user?.role === "admin"}
@@ -188,8 +210,6 @@ function Nav() {
                 </span>
               )}
             </NavLink>
-
-
 
             {/* User Profile / Login Avatar */}
             {user ? (
@@ -221,16 +241,26 @@ function Nav() {
                       <div className="flex items-center gap-3">
                         <div className="w-11 h-11 rounded-full ring-2 ring-amber-400/60 overflow-hidden bg-amber-800 flex items-center justify-center shrink-0">
                           {user.avatar ? (
-                            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                            <img
+                              src={user.avatar}
+                              alt={user.name}
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
                             <span className="text-white text-base font-bold">
-                              {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                              {user.name
+                                ? user.name.charAt(0).toUpperCase()
+                                : "U"}
                             </span>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-white font-semibold text-sm truncate">{user.name || "My Account"}</p>
-                          <p className="text-neutral-400 text-xs truncate">{user.email || user.phone || ""}</p>
+                          <p className="text-white font-semibold text-sm truncate">
+                            {user.name || "My Account"}
+                          </p>
+                          <p className="text-neutral-400 text-xs truncate">
+                            {user.email || user.phone || ""}
+                          </p>
                         </div>
                       </div>
                     </div>
@@ -238,30 +268,72 @@ function Nav() {
                     {/* Quick Stats */}
                     <div className="grid grid-cols-3 divide-x divide-neutral-100 border-b border-neutral-100">
                       {[
-                        { label: "Cart",     value: cartTotal,     icon: ShoppingCart },
-                        { label: "Wishlist", value: wishlistTotal,  icon: Heart },
-                      ].slice(0, 2).map((s) => (
-                        <div key={s.label} className="flex flex-col items-center py-3 col-span-1 gap-0.5">
-                          <s.icon className="w-4 h-4 text-amber-500 mb-0.5" />
-                          <span className="text-base font-bold text-neutral-900">{s.value}</span>
-                          <span className="text-[10px] text-neutral-400">{s.label}</span>
-                        </div>
-                      ))}
+                        { label: "Cart", value: cartTotal, icon: ShoppingCart },
+                        {
+                          label: "Wishlist",
+                          value: wishlistTotal,
+                          icon: Heart,
+                        },
+                      ]
+                        .slice(0, 2)
+                        .map((s) => (
+                          <div
+                            key={s.label}
+                            className="flex flex-col items-center py-3 col-span-1 gap-0.5"
+                          >
+                            <s.icon className="w-4 h-4 text-amber-500 mb-0.5" />
+                            <span className="text-base font-bold text-neutral-900">
+                              {s.value}
+                            </span>
+                            <span className="text-[10px] text-neutral-400">
+                              {s.label}
+                            </span>
+                          </div>
+                        ))}
                       <div className="flex flex-col items-center py-3 col-span-1 gap-0.5">
                         <Package className="w-4 h-4 text-amber-500 mb-0.5" />
-                        <span className="text-base font-bold text-neutral-900">•••</span>
-                        <span className="text-[10px] text-neutral-400">Orders</span>
+                        <span className="text-base font-bold text-neutral-900">
+                          •••
+                        </span>
+                        <span className="text-[10px] text-neutral-400">
+                          Orders
+                        </span>
                       </div>
                     </div>
 
                     {/* Menu Items */}
                     <div className="py-1">
                       {[
-                        { label: "My Profile",   icon: User,        to: "/profile",       desc: "View & edit your profile" },
-                        { label: "My Orders",    icon: Package,     to: "/orders",        desc: "Track your orders" },
-                        { label: "Wishlist",     icon: Heart,       to: "/wishlist",      desc: "Your saved items" },
-                        { label: "Cart",         icon: ShoppingBag, to: "/cart",          desc: "Review your cart" },
-                        { label: "New Arrivals", icon: Sparkles,    to: "/category/new",  desc: "Latest collections" },
+                        {
+                          label: "My Profile",
+                          icon: User,
+                          to: "/profile",
+                          desc: "View & edit your profile",
+                        },
+                        {
+                          label: "My Orders",
+                          icon: Package,
+                          to: "/orders",
+                          desc: "Track your orders",
+                        },
+                        {
+                          label: "Wishlist",
+                          icon: Heart,
+                          to: "/wishlist",
+                          desc: "Your saved items",
+                        },
+                        {
+                          label: "Cart",
+                          icon: ShoppingBag,
+                          to: "/cart",
+                          desc: "Review your cart",
+                        },
+                        {
+                          label: "New Arrivals",
+                          icon: Sparkles,
+                          to: "/new-arrivals",
+                          desc: "Latest collections",
+                        },
                       ].map((item) => (
                         <Link
                           key={item.label}
@@ -273,8 +345,12 @@ function Nav() {
                             <item.icon className="w-4 h-4 text-neutral-600 group-hover:text-amber-600 transition-colors" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-neutral-900 group-hover:text-amber-700 transition-colors">{item.label}</p>
-                            <p className="text-[11px] text-neutral-400">{item.desc}</p>
+                            <p className="text-sm font-medium text-neutral-900 group-hover:text-amber-700 transition-colors">
+                              {item.label}
+                            </p>
+                            <p className="text-[11px] text-neutral-400">
+                              {item.desc}
+                            </p>
                           </div>
                           <ChevronRight className="w-3.5 h-3.5 text-neutral-300 group-hover:text-amber-400 transition-colors shrink-0" />
                         </Link>
@@ -306,28 +382,25 @@ function Nav() {
               </Link>
             )}
 
-            {
-              user?.role === "admin" &&
+            {user?.role === "admin" && (
               <NavLink
                 to="/admin"
                 className={({ isActive }) =>
                   `group flex items-center gap-2 px-4 py-2 rounded-lg
     text-sm font-semibold transition-all duration-200
-    ${isActive
-                    ? "bg-orange-600 text-white shadow-md shadow-orange-600/30"
-                    : "bg-orange-500 text-white hover:bg-orange-600 hover:shadow-md hover:shadow-orange-600/25"
-                  }`
+    ${
+      isActive
+        ? "bg-orange-600 text-white shadow-md shadow-orange-600/30"
+        : "bg-orange-500 text-white hover:bg-orange-600 hover:shadow-md hover:shadow-orange-600/25"
+    }`
                 }
               >
-                <LayoutDashboard
-                  className="w-4 h-4 transition-transform duration-200 group-hover:scale-110"
-                />
+                <LayoutDashboard className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
 
                 <span>Dashboard</span>
               </NavLink>
-            }
+            )}
           </div>
-
         </div>
       </header>
 
@@ -337,9 +410,11 @@ function Nav() {
           {/* Search Container Box */}
           <div className="w-full bg-white border-b border-neutral-200 shadow-2xl px-4 sm:px-8 py-6">
             <div className="max-w-4xl mx-auto">
-
               {/* Search Form Header */}
-              <form onSubmit={handleSearchSubmit} className="relative flex items-center gap-3">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="relative flex items-center gap-3"
+              >
                 <Search className="w-6 h-6 text-amber-600 shrink-0" />
 
                 <input
@@ -392,15 +467,11 @@ function Nav() {
                   ))}
                 </div>
               </div>
-
             </div>
           </div>
 
           {/* Clickable Backdrop to close */}
-          <div
-            className="flex-1 w-full"
-            onClick={() => setShowSearch(false)}
-          />
+          <div className="flex-1 w-full" onClick={() => setShowSearch(false)} />
         </div>
       )}
 
@@ -416,11 +487,13 @@ function Nav() {
 
       {/* Bottom Mobile Navigation Bar */}
       <div className="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-lg border-t border-neutral-200/80 z-40 flex justify-around items-center py-2 shadow-lg">
-
         <NavLink
           to="/"
           className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${
+              isActive
+                ? "text-neutral-950 font-bold scale-105"
+                : "text-neutral-400 hover:text-neutral-600"
             }`
           }
         >
@@ -431,7 +504,10 @@ function Nav() {
         <NavLink
           to="/categories"
           className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${
+              isActive
+                ? "text-neutral-950 font-bold scale-105"
+                : "text-neutral-400 hover:text-neutral-600"
             }`
           }
         >
@@ -442,7 +518,10 @@ function Nav() {
         <NavLink
           to="/orders"
           className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${
+              isActive
+                ? "text-neutral-950 font-bold scale-105"
+                : "text-neutral-400 hover:text-neutral-600"
             }`
           }
         >
@@ -453,7 +532,10 @@ function Nav() {
         <NavLink
           to="/cart"
           className={({ isActive }) =>
-            `relative flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+            `relative flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${
+              isActive
+                ? "text-neutral-950 font-bold scale-105"
+                : "text-neutral-400 hover:text-neutral-600"
             }`
           }
         >
@@ -472,7 +554,10 @@ function Nav() {
           <NavLink
             to="/admin"
             className={({ isActive }) =>
-              `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+              `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${
+                isActive
+                  ? "text-neutral-950 font-bold scale-105"
+                  : "text-neutral-400 hover:text-neutral-600"
               }`
             }
           >
@@ -484,17 +569,16 @@ function Nav() {
         <NavLink
           to={user ? "/profile" : "/login"}
           className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${isActive ? "text-neutral-950 font-bold scale-105" : "text-neutral-400 hover:text-neutral-600"
+            `flex flex-col items-center gap-1 text-[11px] font-medium transition-all duration-200 ${
+              isActive
+                ? "text-neutral-950 font-bold scale-105"
+                : "text-neutral-400 hover:text-neutral-600"
             }`
           }
         >
           <User className="w-5 h-5" />
           <span>{user ? "Account" : "Login"}</span>
         </NavLink>
-
-
-
-
       </div>
     </>
   );

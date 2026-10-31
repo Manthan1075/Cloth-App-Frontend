@@ -15,6 +15,8 @@ import LoginForm from "./pages/Client/LoginForm";
 import SignupForm from "./pages/Client/SignupForm";
 import SearchResult from "./pages/Client/SearchResult";
 import Profile from "./pages/Client/Profile";
+import NewArrivals from "./pages/Client/NewArrivals";
+import Wishlist from "./pages/Client/Wishlist";
 
 // Admin Pages & Layout
 import AddCategory from "./pages/Admin/AddCategory";
@@ -61,8 +63,9 @@ function App() {
           <Route path="/order-confirmation" element={<OrderConfirmation />} />
           <Route path="/orders" element={<OrderDetailes />} />
           <Route path="/orders/:orderId" element={<OrderDetail />} />
-          <Route path="/orders/:orderId" element={<OrderDetailes />} />
           <Route path="/search" element={<SearchResult />} />
+          <Route path="/new-arrivals" element={<NewArrivals />} />
+          <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 
