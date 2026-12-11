@@ -26,6 +26,7 @@ import AdminLayout from "./components/Admin/AdminLayout";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import AdminProducts from "./pages/Admin/Products";
 import AdminOrders from "./pages/Admin/Orders";
+import AdminReturns from "./pages/Admin/Returns";
 import AddProduct from "./pages/Admin/AddProduct";
 import AdminVariants from "./pages/Admin/Variants";
 import AdminCategories from "./pages/Admin/Categories";
@@ -81,6 +82,7 @@ function App() {
             <Route path="product/add" element={<AddProduct />} />
             <Route path="product/:productId/variants" element={<AdminVariants />} />
             <Route path="orders" element={<AdminOrders />} />
+            <Route path="returns" element={<AdminReturns />} />
             <Route path="banners" element={<AdminBanners />} />
             <Route path="banners/add" element={<AddBanner />} />
             <Route path="users" element={<AdminUsersManagement />} />

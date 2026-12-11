@@ -16,6 +16,8 @@ import {
   ShieldAlert
 } from "lucide-react";
 import { clearUser } from "../../feature/userSlice";
+import { logoutUser } from "../../services/UserServices";
+import { toast } from "react-hot-toast";
 
 function AdminNavbar() {
   const location = useLocation();
@@ -52,6 +54,7 @@ function AdminNavbar() {
   // Determine current page title from route path
   const getPageTitle = (path) => {
     if (path === "/admin") return "Dashboard Overview";
+    if (path.includes("/returns")) return "Return Requests";
     if (path.includes("/categories/new")) return "Add New Category";
     if (path.includes("/categories")) return "Categories Management";
     if (path.includes("/products/new")) return "Add New Product";
@@ -62,7 +65,12 @@ function AdminNavbar() {
     return "Admin Dashboard";
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      toast.error(error?.message || "Could not end your server session.");
+    }
     localStorage.removeItem("token");
     localStorage.removeItem("adminToken");
     localStorage.removeItem("adminUser");

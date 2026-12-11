@@ -24,6 +24,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { Avatar } from "@mantine/core";
 import { clearUser } from "../feature/userSlice";
 import { clearCart } from "../feature/cartSlice";
+import ProfileCompletionPrompt from "./ProfileCompletionPrompt";
+import { logoutUser } from "../services/UserServices";
+import { toast } from "react-hot-toast";
 
 // Quick trending tags for search modal
 const TRENDING_SEARCHES = [
@@ -83,10 +86,17 @@ function Nav() {
     setShowSearch(false);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      toast.error(error?.message || "Could not end your server session.");
+    }
     dispatch(clearUser());
     dispatch(clearCart());
     localStorage.removeItem("token");
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUser");
     localStorage.removeItem("cartItems");
     setShowProfileMenu(false);
     navigate("/login");
@@ -479,6 +489,8 @@ function Nav() {
       <main className="pb-20 md:pb-0 min-h-screen">
         <Outlet />
       </main>
+
+      <ProfileCompletionPrompt />
 
       {/* Site Footer (hidden on mobile – mobile uses bottom tab bar) */}
       <div className="hidden md:block">

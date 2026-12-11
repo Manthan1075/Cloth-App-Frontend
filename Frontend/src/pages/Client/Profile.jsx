@@ -12,6 +12,8 @@ import { clearUser } from '../../feature/userSlice'
 import { clearCart } from '../../feature/cartSlice'
 import { getCustomerOrders } from '../../services/OrderServices'
 import { toast } from 'react-hot-toast'
+import { isCustomerProfileComplete, openProfileCompletion } from '../../utils/profileCompletion'
+import { logoutUser } from '../../services/UserServices'
 
 const ORDER_STATUS_BADGE = {
     PLACED: { label: 'Placed', cls: 'bg-blue-50 text-blue-700 border-blue-200', icon: Clock },
@@ -54,10 +56,17 @@ function Profile() {
         fetchOrders()
     }, [user, navigate])
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        try {
+            await logoutUser()
+        } catch (error) {
+            toast.error(error?.message || 'Could not end your server session.')
+        }
         dispatch(clearUser())
         dispatch(clearCart())
         localStorage.removeItem('token')
+        localStorage.removeItem('adminToken')
+        localStorage.removeItem('adminUser')
         localStorage.removeItem('cartItems')
         toast.success('Logged out successfully')
         navigate('/login')
@@ -122,7 +131,7 @@ function Profile() {
                         </div>
 
                         {/* Edit button */}
-                        <button className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all backdrop-blur-sm">
+                        <button type="button" onClick={openProfileCompletion} className="shrink-0 flex items-center gap-2 px-4 py-2 rounded-full border border-white/20 bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-all backdrop-blur-sm">
                             <Edit3 className="w-4 h-4" />
                             <span>Edit Profile</span>
                         </button>
@@ -132,6 +141,18 @@ function Profile() {
 
             {/* ── Main Content ── */}
             <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+
+                {user.role === 'customer' && !isCustomerProfileComplete(user) && (
+                    <div className="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-gradient-to-r from-white to-amber-50 p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div>
+                            <p className="text-sm font-semibold text-neutral-900">Your profile is waiting for a few details</p>
+                            <p className="mt-1 text-xs leading-5 text-neutral-500">Add them whenever you’re ready. It’s optional and won’t affect shopping.</p>
+                        </div>
+                        <button type="button" onClick={openProfileCompletion} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-amber-700">
+                            Complete Profile <ChevronRight className="h-4 w-4" />
+                        </button>
+                    </div>
+                )}
 
                 {/* Stats Row */}
                 <div className="grid grid-cols-3 gap-3 sm:gap-4">

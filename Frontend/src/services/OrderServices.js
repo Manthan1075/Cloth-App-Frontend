@@ -56,18 +56,18 @@ export const getOrderById = async (id) => {
   }
 };
 
-export const cancelOrder = async (id) => {
+export const cancelOrder = async (id, data = {}) => {
   try {
-    const response = await api.patch(`/${id}/cancel`);
+    const response = await api.patch(`/${id}/cancel`, data);
     return response.data;
   } catch (error) {
     return handleApiError(error, "Error cancelling order");
   }
 };
 
-export const requestReturn = async (id) => {
+export const requestReturn = async (id, data = {}) => {
   try {
-    const response = await api.patch(`/${id}/request-return`);
+    const response = await api.patch(`/${id}/request-return`, data);
     return response.data;
   } catch (error) {
     return handleApiError(error, "Error requesting return");
@@ -133,18 +133,18 @@ export const updateOrderStatus = async (id, status) => {
   }
 };
 
-export const approveReturn = async (id) => {
+export const approveReturn = async (id, data = {}) => {
   try {
-    const response = await api.patch(`/${id}/approve-return`);
+    const response = await api.patch(`/${id}/approve-return`, data);
     return response.data;
   } catch (error) {
     return handleApiError(error, "Error approving return");
   }
 };
 
-export const rejectReturn = async (id) => {
+export const rejectReturn = async (id, data = {}) => {
   try {
-    const response = await api.patch(`/${id}/reject-return`);
+    const response = await api.patch(`/${id}/reject-return`, data);
     return response.data;
   } catch (error) {
     return handleApiError(error, "Error rejecting return");

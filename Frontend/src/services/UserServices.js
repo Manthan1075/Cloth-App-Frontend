@@ -39,9 +39,30 @@ const handleApiError = (error, fallbackMessage) => {
 export const createUser = async (userData) => {
     try {
         const response = await api.post("/create-user", userData);
+        if (response.data?.token) {
+            localStorage.setItem("token", response.data.token);
+        }
         return response.data;
     } catch (error) {
         return handleApiError(error, "Error while registering user");
+    }
+};
+
+export const sendRegistrationOTP = async (registrationData) => {
+    try {
+        const response = await api.post("/register/send-otp", registrationData);
+        return response.data;
+    } catch (error) {
+        return handleApiError(error, "Error while sending registration code");
+    }
+};
+
+export const verifyRegistrationOTP = async (verificationData) => {
+    try {
+        const response = await api.post("/register/verify-otp", verificationData);
+        return response.data;
+    } catch (error) {
+        return handleApiError(error, "Error while verifying registration code");
     }
 };
 
@@ -64,6 +85,15 @@ export const loginUser = async (data) => {
         return response.data;
     } catch (error) {
         return handleApiError(error, "Error logging in user");
+    }
+};
+
+export const logoutUser = async () => {
+    try {
+        const response = await api.post("/logout");
+        return response.data;
+    } catch (error) {
+        return handleApiError(error, "Error logging out");
     }
 };
 
@@ -91,6 +121,15 @@ export const editUser = async (id, userData) => {
         return response.data;
     } catch (error) {
         return handleApiError(error, "Error updating user profile");
+    }
+};
+
+export const updateCustomerProfile = async (profileData) => {
+    try {
+        const response = await api.put("/profile", profileData);
+        return response.data;
+    } catch (error) {
+        return handleApiError(error, "Error updating customer profile");
     }
 };
 

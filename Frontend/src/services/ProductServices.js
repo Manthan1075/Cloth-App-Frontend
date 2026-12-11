@@ -26,6 +26,10 @@ export const getProducts = async (filters = {}) => {
     const {
       search,
       category,
+      material,
+      color,
+      minPrice,
+      maxPrice,
       gender,
       isAvailable,
       page = 1,
@@ -36,6 +40,10 @@ export const getProducts = async (filters = {}) => {
     const params = cleanParams({
       search,
       category,
+      material,
+      color,
+      minPrice,
+      maxPrice,
       gender,
       isAvailable,
       page,
@@ -47,6 +55,15 @@ export const getProducts = async (filters = {}) => {
     return response.data;
   } catch (error) {
     return handleApiError(error, "Error fetching products");
+  }
+};
+
+export const getProductFilterOptions = async (filters = {}) => {
+  try {
+    const response = await api.get("/filters", { params: cleanParams(filters) });
+    return response.data;
+  } catch (error) {
+    return handleApiError(error, "Error fetching product filter options");
   }
 };
 
