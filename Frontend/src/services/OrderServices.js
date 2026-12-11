@@ -97,6 +97,15 @@ export const getOrderSummary = async () => {
   }
 };
 
+export const getAdminDashboardOverview = async () => {
+  try {
+    const response = await api.get("/dashboard", { timeout: 30000 });
+    return response.data;
+  } catch (error) {
+    return handleApiError(error, "Error fetching dashboard overview");
+  }
+};
+
 export const getOrderAnalytics = async () => {
   try {
     const response = await api.get("/analytics");

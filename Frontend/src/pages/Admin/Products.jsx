@@ -729,6 +729,14 @@ function Products() {
                             <Eye className="w-4 h-4" />
                           </Link>
 
+                          <Link
+                            to={`/admin/product/${productId}/variants/add`}
+                            className="p-2 rounded-lg text-neutral-400 hover:text-emerald-700 hover:bg-emerald-50 transition-all"
+                            title="Add Variant"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </Link>
+
                           {/* Edit */}
                           <Link
                             to={`/admin/product/${productId}/edit`}

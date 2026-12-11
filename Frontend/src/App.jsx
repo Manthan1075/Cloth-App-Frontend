@@ -28,6 +28,8 @@ import AdminProducts from "./pages/Admin/Products";
 import AdminOrders from "./pages/Admin/Orders";
 import AdminReturns from "./pages/Admin/Returns";
 import AddProduct from "./pages/Admin/AddProduct";
+import EditProduct from "./pages/Admin/EditProduct";
+import AddProductVariant from "./pages/Admin/AddProductVariant";
 import AdminVariants from "./pages/Admin/Variants";
 import AdminCategories from "./pages/Admin/Categories";
 import AddBanner from "./pages/Admin/AddBanner";
@@ -80,6 +82,8 @@ function App() {
             <Route path="categories" element={<AdminCategories />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="product/add" element={<AddProduct />} />
+            <Route path="product/:productId/edit" element={<EditProduct />} />
+            <Route path="product/:productId/variants/add" element={<AddProductVariant />} />
             <Route path="product/:productId/variants" element={<AdminVariants />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="returns" element={<AdminReturns />} />

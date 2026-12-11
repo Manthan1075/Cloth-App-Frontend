@@ -5,28 +5,28 @@ import {
   ArrowLeft,
   ShieldCheck,
   Sparkles,
-  Phone,
+  Mail,
   Lock,
   ChevronRight,
 } from "lucide-react";
 import { PinInput, Button } from "@mantine/core";
-import { sendOTP, loginUser } from "../../services/UserServices.js";
+import { sendLoginEmailOTP, loginUser } from "../../services/UserServices.js";
 import { setUser } from "../../feature/userSlice.js";
 import { toast } from "react-hot-toast";
 
-const RESEND_SECONDS = 30;
+const RESEND_SECONDS = 60;
 
 function LoginForm() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const [step, setStep] = useState("phone");
-  const [mobile, setMobile] = useState("");
+  const [step, setStep] = useState("email");
+  const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [resendIn, setResendIn] = useState(RESEND_SECONDS);
 
-  const mobileValid = /^[6-9]\d{9}$/.test(mobile);
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   const otpComplete = otp.length === 6;
 
   useEffect(() => {
@@ -39,20 +39,21 @@ function LoginForm() {
 
   const handleSendOtp = async (e) => {
     if (e) e.preventDefault();
-    if (!mobileValid || loading) return;
+    if (!emailValid || loading) return;
 
     try {
       setLoading(true);
-      const response = await sendOTP(mobile);
+      const response = await sendLoginEmailOTP(email.trim().toLowerCase());
       if (response && response.success !== false) {
         toast.success(response.message || "OTP sent successfully!");
         setStep("otp");
-        setResendIn(RESEND_SECONDS);
+        setResendIn(response.resendAfterSeconds || RESEND_SECONDS);
       } else {
         toast.error(response?.message || "Failed to send OTP");
       }
     } catch (error) {
       console.error("Error while sending OTP ::", error);
+      if (error?.retryAfterSeconds) setResendIn(error.retryAfterSeconds);
       toast.error(
         error?.message ||
           error?.response?.data?.message ||
@@ -69,9 +70,9 @@ function LoginForm() {
 
     try {
       setLoading(true);
-      const response = await loginUser({ phone: mobile, otp });
+      const response = await loginUser({ email: email.trim().toLowerCase(), otp });
       if (response?.success !== false) {
-        const userData = response?.user || { phone: mobile };
+        const userData = response?.user || { email };
         dispatch(setUser(userData));
         toast.success(response?.message || "Logged in successfully!");
         navigate("/");
@@ -96,8 +97,8 @@ function LoginForm() {
     await handleSendOtp();
   };
 
-  const handleEditNumber = () => {
-    setStep("phone");
+  const handleEditEmail = () => {
+    setStep("email");
     setOtp("");
   };
 
@@ -166,7 +167,7 @@ function LoginForm() {
           <div className="flex items-center gap-3 mb-8">
             <div
               className={`flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold transition-all duration-500 ${
-                step === "phone"
+                step === "email"
                   ? "bg-gradient-to-br from-neutral-900 to-neutral-700 text-white shadow-lg shadow-neutral-900/25"
                   : "bg-emerald-500 text-white shadow-lg shadow-emerald-500/25"
               }`}
@@ -195,56 +196,51 @@ function LoginForm() {
           <div className="mb-8">
             <p className="tracking-[0.3em] text-[10px] text-[#C2985B] uppercase font-semibold mb-3 flex items-center gap-2">
               <span className="w-5 h-[1px] bg-[#C2985B]" />
-              {step === "phone" ? "Sign In" : "Verification"}
+              {step === "email" ? "Sign In" : "Verification"}
             </p>
             <h1 className="font-display text-[34px] sm:text-[40px] md:text-[44px] text-[#1B1917] leading-[1.1] mb-3 font-normal">
               Welcome Back
             </h1>
             <p className="text-[14px] text-[#8A8279] leading-relaxed">
-              {step === "phone" ? (
-                "Enter your registered mobile number to sign in to your account."
+              {step === "email" ? (
+                "Enter your registered email address to sign in to your account."
               ) : (
                 <>
                   Enter the 6-digit verification code sent to{" "}
                   <span className="font-semibold text-[#1B1917]">
-                    +91 {mobile}
+                    {email.trim().toLowerCase()}
                   </span>
                 </>
               )}
             </p>
           </div>
 
-          {/* ── STEP 1: Phone Input ── */}
-          {step === "phone" && (
+          {/* ── STEP 1: Email Input ── */}
+          {step === "email" && (
             <form onSubmit={handleSendOtp} className="space-y-7">
               <div>
                 <label className="text-[11px] text-[#8A8279] uppercase tracking-[0.15em] block mb-2.5 font-semibold">
-                  Mobile Number
+                  Email Address
                 </label>
                 <div className="relative group">
                   <div className="absolute left-0 top-0 bottom-0 flex items-center pl-4">
-                    <Phone
+                    <Mail
                       size={16}
                       className="text-[#B4AB9C] group-focus-within:text-[#C2985B] transition-colors"
                     />
                   </div>
                   <div className="flex items-center rounded-2xl border-2 border-[#E5DDD2] bg-white/70 backdrop-blur-sm focus-within:border-[#1B1917] focus-within:bg-white focus-within:shadow-lg focus-within:shadow-neutral-900/5 transition-all duration-300">
-                    <span className="text-sm font-semibold text-[#1B1917] pl-11 pr-3 py-4 border-r border-[#E5DDD2]">
-                      +91
-                    </span>
                     <input
-                      type="tel"
-                      inputMode="numeric"
-                      maxLength={10}
-                      value={mobile}
-                      onChange={(e) =>
-                        setMobile(e.target.value.replace(/\D/g, ""))
-                      }
-                      placeholder="Enter 10-digit number"
+                      type="email"
+                      autoComplete="email"
+                      maxLength={254}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
                       autoFocus
-                      className="w-full bg-transparent outline-none py-4 px-4 text-[15px] text-[#1B1917] placeholder:text-[#C4BDB2] font-medium tracking-wide"
+                      className="w-full bg-transparent outline-none py-4 pl-11 pr-4 text-[15px] text-[#1B1917] placeholder:text-[#C4BDB2] font-medium tracking-wide"
                     />
-                    {mobileValid && (
+                    {emailValid && (
                       <div className="pr-4">
                         <div className="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
                           <span className="text-white text-[10px] font-bold">
@@ -255,10 +251,10 @@ function LoginForm() {
                     )}
                   </div>
                 </div>
-                {mobile.length > 0 && !mobileValid && (
+                {email.length > 0 && !emailValid && (
                   <p className="text-[11px] text-red-500 mt-2 pl-1 flex items-center gap-1">
                     <span className="inline-block w-1 h-1 rounded-full bg-red-500" />
-                    Please enter a valid 10-digit Indian mobile number.
+                    Please enter a valid email address.
                   </p>
                 )}
               </div>
@@ -268,7 +264,7 @@ function LoginForm() {
                 fullWidth
                 size="lg"
                 loading={loading}
-                disabled={!mobileValid || loading}
+                disabled={!emailValid || loading}
                 className="h-[56px] rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-800 to-neutral-900 text-white font-semibold tracking-[0.18em] uppercase text-[13px] shadow-xl shadow-black/15 transition-all duration-300 hover:shadow-2xl hover:shadow-black/25 hover:scale-[1.015] active:scale-[0.985] disabled:from-neutral-200 disabled:to-neutral-200 disabled:text-neutral-400 disabled:shadow-none disabled:scale-100 relative overflow-hidden group"
               >
                 <span className="relative z-10 flex items-center justify-center gap-2">
@@ -292,12 +288,12 @@ function LoginForm() {
                     <ShieldCheck size={14} />
                   </div>
                   <span className="text-xs font-medium">
-                    OTP sent to +91 {mobile}
+                    OTP sent to {email.trim().toLowerCase()}
                   </span>
                 </div>
                 <button
                   type="button"
-                  onClick={handleEditNumber}
+                  onClick={handleEditEmail}
                   className="text-[11px] text-emerald-700 hover:text-emerald-900 font-semibold underline underline-offset-4 transition-colors flex items-center gap-1"
                 >
                   <ArrowLeft size={11} />

@@ -26,23 +26,27 @@ import { clearUser } from "../feature/userSlice";
 import { clearCart } from "../feature/cartSlice";
 import ProfileCompletionPrompt from "./ProfileCompletionPrompt";
 import { logoutUser } from "../services/UserServices";
+import { getProducts } from "../services/ProductServices";
 import { toast } from "react-hot-toast";
 
-// Quick trending tags for search modal
 const TRENDING_SEARCHES = [
   "Kurta Sets",
   "Silk Sarees",
   "Summer Dresses",
-  "Men's Outerwear",
-  "Dupattas",
-  "Lehengas",
+  "MEN'S POLO T-SHIRT",
+  "Lehenga",
 ];
 
 function Nav() {
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchProducts, setSearchProducts] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const [selectedSearchProduct, setSelectedSearchProduct] = useState(-1);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const profileRef = useRef(null);
+  const searchRequestRef = useRef(0);
   const user = useSelector((state) => state.user?.user);
   const cartTotal = useSelector((state) => state.cart?.totalQuantity || 0);
   const wishlistTotal = useSelector(
@@ -50,6 +54,61 @@ function Nav() {
   );
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+    const requestId = searchRequestRef.current + 1;
+    searchRequestRef.current = requestId;
+    setSelectedSearchProduct(-1);
+
+    if (!showSearch || query.length < 2) {
+      setSearchProducts([]);
+      setSearchLoading(false);
+      setSearchFailed(false);
+      return undefined;
+    }
+
+    setSearchProducts([]);
+    setSearchLoading(true);
+    setSearchFailed(false);
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const response = await getProducts({ search: query, page: 1, limit: 12, sort: "newest" });
+        if (requestId !== searchRequestRef.current) return;
+        const products = response?.products || [];
+        const normalizedQuery = query.toLocaleLowerCase();
+        const rankedProducts = products
+          .map((product, index) => {
+            const name = String(product.name || "").toLocaleLowerCase();
+            const category = String(product.category?.name || "").toLocaleLowerCase();
+            const fabric = String(product.fabric || "").toLocaleLowerCase();
+            const description = String(product.description || "").toLocaleLowerCase();
+            const score = name === normalizedQuery ? 5
+              : name.startsWith(normalizedQuery) ? 4
+                : name.includes(normalizedQuery) ? 3
+                  : category.includes(normalizedQuery) ? 2
+                    : fabric.includes(normalizedQuery) ? 1
+                      : description.includes(normalizedQuery) ? 0
+                        : -1;
+            return { product, index, score };
+          })
+          .sort((a, b) => b.score - a.score || a.index - b.index)
+          .slice(0, 6)
+          .map(({ product }) => product);
+        setSearchProducts(rankedProducts);
+      } catch (error) {
+        if (requestId === searchRequestRef.current) {
+          console.error("Search suggestions error:", error);
+          setSearchProducts([]);
+          setSearchFailed(true);
+        }
+      } finally {
+        if (requestId === searchRequestRef.current) setSearchLoading(false);
+      }
+    }, 250);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [searchQuery, showSearch]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -74,10 +133,38 @@ function Nav() {
   // Handle Search Submission
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    if (selectedSearchProduct >= 0 && searchProducts[selectedSearchProduct]?._id) {
+      navigate(`/product/${searchProducts[selectedSearchProduct]._id}`);
+      setShowSearch(false);
+      return;
+    }
     if (searchQuery.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
       setShowSearch(false);
     }
+  };
+
+  const handleSearchAll = () => {
+    const query = searchQuery.trim();
+    if (!query) return;
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+    setShowSearch(false);
+  };
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === "ArrowDown" && searchProducts.length) {
+      e.preventDefault();
+      setSelectedSearchProduct((current) => (current + 1) % searchProducts.length);
+    } else if (e.key === "ArrowUp" && searchProducts.length) {
+      e.preventDefault();
+      setSelectedSearchProduct((current) => (current <= 0 ? searchProducts.length - 1 : current - 1));
+    }
+  };
+
+  const openProductSuggestion = (product) => {
+    if (!product?._id) return;
+    navigate(`/product/${product._id}`);
+    setShowSearch(false);
   };
 
   const handleTagClick = (tag) => {
@@ -192,10 +279,16 @@ function Nav() {
               <NavLink
                 to="/wishlist"
                 aria-label="Wishlist"
-                className={({ isActive }) => `relative p-2.5 rounded-full transition-colors ${isActive ? "bg-rose-50 text-rose-600" : "text-neutral-700 hover:bg-neutral-100 hover:text-rose-600"}`}
+                className={({ isActive }) =>
+                  `relative p-2.5 rounded-full transition-colors ${isActive ? "bg-rose-50 text-rose-600" : "text-neutral-700 hover:bg-neutral-100 hover:text-rose-600"}`
+                }
               >
                 <Heart className="w-5 h-5" />
-                {wishlistTotal > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">{wishlistTotal > 99 ? "99+" : wishlistTotal}</span>}
+                {wishlistTotal > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">
+                    {wishlistTotal > 99 ? "99+" : wishlistTotal}
+                  </span>
+                )}
               </NavLink>
             )}
 
@@ -416,9 +509,9 @@ function Nav() {
 
       {/* Modern Overlay Search Modal (Zero Layout Shift) */}
       {showSearch && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-neutral-950/70 backdrop-blur-md animate-fadeIn select-none">
+        <div className="fixed inset-0 z-50 flex flex-col bg-neutral-950/70 backdrop-blur-md animate-fadeIn">
           {/* Search Container Box */}
-          <div className="w-full bg-white border-b border-neutral-200 shadow-2xl px-4 sm:px-8 py-6">
+          <div className="max-h-[90vh] w-full overflow-y-auto border-b border-neutral-200 bg-white px-4 py-6 shadow-2xl sm:px-8">
             <div className="max-w-4xl mx-auto">
               {/* Search Form Header */}
               <form
@@ -432,7 +525,14 @@ function Nav() {
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
                   placeholder="Search dresses, kurtas, sarees, lehengas, menswear..."
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={searchQuery.trim().length >= 2}
+                  aria-label="Search products"
+                  aria-controls="nav-search-suggestions"
+                  aria-activedescendant={selectedSearchProduct >= 0 ? `nav-search-product-${selectedSearchProduct}` : undefined}
                   className="w-full text-lg sm:text-2xl font-light text-neutral-900 placeholder:text-neutral-400 bg-transparent outline-none py-2"
                 />
 
@@ -456,27 +556,95 @@ function Nav() {
                 </button>
               </form>
 
-              {/* Trending Quick Search Suggestions */}
-              <div className="mt-6 pt-4 border-t border-neutral-100">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-3">
-                  <TrendingUp className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Trending Searches</span>
-                </div>
+              {searchQuery.trim().length >= 2 ? (
+                <div id="nav-search-suggestions" className="mt-4 border-t border-neutral-100 pt-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                      {searchLoading ? "Finding products" : searchProducts.length ? "Matching products" : "Search products"}
+                    </p>
+                    {searchLoading && (
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" aria-label="Loading suggestions" />
+                    )}
+                  </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {TRENDING_SEARCHES.map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => handleTagClick(tag)}
-                      className="px-3.5 py-1.5 rounded-full bg-neutral-100 hover:bg-amber-100 hover:text-amber-900 text-neutral-700 text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5"
-                    >
-                      <span>{tag}</span>
-                      <ArrowRight className="w-3 h-3 text-neutral-400" />
-                    </button>
-                  ))}
+                  {searchProducts.length > 0 && (
+                    <div role="listbox" className="max-h-[48vh] space-y-1 overflow-y-auto pr-1">
+                      {searchProducts.map((product, index) => {
+                        const image = product.coverImage || product.images?.[0] || product.variants?.[0]?.coverImage || product.variants?.[0]?.images?.[0] || "/images/hero_banner_1.jpg";
+                        const category = product.category?.name || "AUREVE collection";
+                        const price = Number(product.sellingPrice);
+                        return (
+                          <button
+                            id={`nav-search-product-${index}`}
+                            key={product._id}
+                            type="button"
+                            role="option"
+                            aria-selected={selectedSearchProduct === index}
+                            onMouseEnter={() => setSelectedSearchProduct(index)}
+                            onClick={() => openProductSuggestion(product)}
+                            className={`flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors ${selectedSearchProduct === index ? "bg-amber-50" : "hover:bg-neutral-50"}`}
+                          >
+                            <img
+                              src={image}
+                              alt=""
+                              loading="lazy"
+                              onError={(event) => { event.currentTarget.src = "/images/hero_banner_1.jpg"; }}
+                              className="h-16 w-12 shrink-0 rounded-lg bg-neutral-100 object-cover"
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-sm font-medium text-neutral-900">{product.name || "AUREVE product"}</span>
+                              <span className="mt-1 block truncate text-xs text-neutral-500">
+                                {category}{product.fabric ? ` · ${product.fabric}` : ""}
+                              </span>
+                            </span>
+                            <span className="shrink-0 text-sm font-semibold text-neutral-900">
+                              {Number.isFinite(price) && price > 0 ? `₹${price.toLocaleString("en-IN")}` : "View item"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {!searchLoading && searchProducts.length === 0 && (
+                    <p className="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-500">
+                      {searchFailed ? "Product suggestions are temporarily unavailable. Try the full search instead." : "No matching products yet. Try a product name, category, fabric, or color."}
+                    </p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleSearchAll}
+                    className="mt-3 flex w-full items-center justify-between rounded-xl border border-neutral-200 px-4 py-3 text-sm font-semibold text-neutral-800 transition hover:border-amber-300 hover:bg-amber-50"
+                  >
+                    <span>View all results for “{searchQuery.trim()}”</span>
+                    <ArrowRight className="h-4 w-4 text-amber-600" />
+                  </button>
                 </div>
-              </div>
+              ) : (
+                <div className="mt-6 border-t border-neutral-100 pt-4">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                    <TrendingUp className="h-3.5 w-3.5 text-amber-500" />
+                    <span>Trending searches</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {TRENDING_SEARCHES.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => handleTagClick(tag)}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-neutral-100 px-3.5 py-1.5 text-xs font-medium text-neutral-700 transition-all hover:bg-amber-100 hover:text-amber-900"
+                      >
+                        <span>{tag}</span>
+                        <ArrowRight className="h-3 w-3 text-neutral-400" />
+                      </button>
+                    ))}
+                  </div>
+                  {searchQuery.trim().length === 1 && (
+                    <p className="mt-3 text-xs text-neutral-400">Type one more character to see matching products.</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

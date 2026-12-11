@@ -20,7 +20,7 @@ import {
   verifyRegistrationOTP,
 } from "../../services/UserServices.js";
 
-const RESEND_SECONDS = 30;
+const RESEND_SECONDS = 60;
 const inputClassName =
   "w-full rounded-2xl border-2 border-[#E5DDD2] bg-white/70 px-4 py-4 text-[15px] font-medium text-[#1B1917] outline-none transition-all placeholder:text-[#C4BDB2] focus:border-[#1B1917] focus:bg-white focus:shadow-lg focus:shadow-neutral-900/5";
 
@@ -77,13 +77,14 @@ function SignupForm() {
       });
       setRegistrationToken(response.registrationToken);
       setStep("otp");
-      setResendIn(RESEND_SECONDS);
-      toast.success("Verification code sent to your mobile.");
+      setResendIn(response.resendAfterSeconds || RESEND_SECONDS);
+      toast.success("Verification code sent to your email.");
     } catch (error) {
       toast.error(
         error?.message ||
           "Could not send a verification code. Please try again.",
       );
+      if (error?.retryAfterSeconds) setResendIn(error.retryAfterSeconds);
     } finally {
       setLoading(false);
     }
@@ -129,10 +130,11 @@ function SignupForm() {
       const response = await sendRegistrationOTP({ registrationToken });
       setRegistrationToken(response.registrationToken || registrationToken);
       setOtp("");
-      setResendIn(RESEND_SECONDS);
+      setResendIn(response.resendAfterSeconds || RESEND_SECONDS);
       toast.success("A new verification code has been sent.");
     } catch (error) {
       toast.error(error?.message || "Could not resend the verification code.");
+      if (error?.retryAfterSeconds) setResendIn(error.retryAfterSeconds);
     } finally {
       setLoading(false);
     }
@@ -220,7 +222,7 @@ function SignupForm() {
                 <>
                   Enter the 6-digit code sent to{" "}
                   <span className="font-semibold text-[#1B1917]">
-                    +91 {form.phone}
+                    {form.email.trim().toLowerCase()}
                   </span>
                   .
                 </>
@@ -344,7 +346,7 @@ function SignupForm() {
                     <ShieldCheck size={14} />
                   </span>
                   <span className="text-xs font-medium">
-                    Code sent to +91 {form.phone}
+                    Code sent to {form.email.trim().toLowerCase()}
                   </span>
                 </div>
                 <button

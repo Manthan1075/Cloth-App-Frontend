@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import {
   Layers,
@@ -106,10 +106,6 @@ function DeleteModal({ isOpen, variantLabel, onConfirm, onCancel, isDeleting }) 
 
 function ImagePreviewModal({ isOpen, images, onClose }) {
   const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [images]);
 
   if (!isOpen || !images || images.length === 0) return null;
 
@@ -376,7 +372,6 @@ function VariantCardItem({
 
 function Variants() {
   const { productId } = useParams();
-  const navigate = useNavigate();
 
   /* ── State ─────────────────────────────── */
 
@@ -747,7 +742,7 @@ function Variants() {
           </h3>
 
           <Link
-            to="/admin/product/add"
+            to={`/admin/product/${productId}/variants/add`}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neutral-950 text-white hover:bg-amber-600 text-xs font-semibold shadow-md transition-all"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -868,6 +863,7 @@ function Variants() {
       ========================================== */}
 
       <ImagePreviewModal
+        key={imagePreview.isOpen ? imagePreview.images.join("|") : "closed"}
         isOpen={imagePreview.isOpen}
         images={imagePreview.images}
         onClose={closeImagePreview}

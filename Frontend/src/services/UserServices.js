@@ -75,6 +75,15 @@ export const sendOTP = async (phone) => {
     }
 }
 
+export const sendLoginEmailOTP = async (email) => {
+    try {
+        const response = await api.post("/login/send-otp", { email });
+        return response.data;
+    } catch (error) {
+        return handleApiError(error, "Error while sending login verification code");
+    }
+};
+
 
 export const loginUser = async (data) => {
     try {

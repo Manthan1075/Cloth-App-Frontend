@@ -8,6 +8,12 @@ const api = axios.create({
     withCredentials: true,
 });
 
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("adminToken") || localStorage.getItem("token");
+    if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+});
+
 const handleApiError = (error, fallbackMessage) => {
     console.error(fallbackMessage, error?.response?.data || error.message);
     throw error?.response?.data || { success: false, message: error.message || fallbackMessage };
